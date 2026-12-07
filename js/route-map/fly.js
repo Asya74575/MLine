@@ -12,15 +12,21 @@
   const view = root.querySelector('.fly__view');
   const canvas = root.querySelector('.fly__canvas');
   const labelsEl = root.querySelector('.fly__labels');
-  const steps = [...root.querySelectorAll('.fly__step')];
+  const guide = root.querySelector('.fly__guide');
+  const controls = guide.querySelector('.fly__controls');
+  const steps = [...guide.querySelectorAll('.fly__step')];
   const after = section.querySelector('.fly__after');
   const panel = after.querySelector('.fly__panel');
   const backBtn = panel.querySelector('.fly__back');
+  const panelActions = backBtn.parentElement;
+  const header = document.querySelector('.header');
   const directions = panel.querySelector('[data-fly-directions]');
   const skip = section.querySelector('.fly__skip');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const coarse = matchMedia('(pointer: coarse)').matches;
   const wide = matchMedia('(min-width: 1280px)');
+  const narrow = matchMedia('(max-width: 1024px)');
+  const phone = matchMedia('(max-width: 600px)');
   const panelIn = () => section.classList.contains('is-panel-in');
   const qs = new URLSearchParams(location.search);
   const progressParam = parseFloat(qs.get('flyp'));
@@ -47,11 +53,21 @@
     });
   }
 
+  const compactLayout = () => !wide.matches && !capture;
   function placePanel() {
-    const inStage = wide.matches && !capture && section.classList.contains('is-live');
+    const live = section.classList.contains('is-live');
+    const inStage = wide.matches && !capture && live;
     const parent = inStage ? stage : after;
     if (panel.parentElement !== parent) parent.appendChild(panel);
     section.classList.toggle('is-panel-in', inStage);
+    const inControls = compactLayout() && live;
+    const backParent = inControls ? controls : panelActions;
+    if (backBtn.parentElement !== backParent) {
+      if (inControls) controls.prepend(backBtn);
+      else panelActions.appendChild(backBtn);
+      backBtn.classList.toggle('button-sm', inControls);
+      backBtn.classList.toggle('button-md', !inControls);
+    }
   }
 
   // Внутри трека fixed держит панель на одном пикселе при масштабе 125 %.
@@ -564,16 +580,17 @@
 
     const W2 = lineAt(RP0, RACC0, 0.55 * RACC0[RACC0.length - 1]);
     // t — цель камеры; az и el — азимут и угол подъёма; d — расстояние.
-    // sx/sy сдвигают кадр, sxP/syP оставляют место под правую панель.
+    // azN и dN задают ракурс до 1024 px, sxP и syP оставляют место под правую панель.
     const STOPS = [
-      { t: [-100, 0, -155], az: -28, el: 48, d: 1460, sx: 0, sy: 0.05, sxP: -0.13, syP: 0.03 },
-      { t: [RP[0][0], 0, RP[0][1]], az: -24, el: 46, d: 650, sx: 0, sy: 0.05, sxP: -0.17, syP: 0.04 },
-      { t: [W2[0], 0, W2[1]], az: 5, el: 56, d: 1190, sx: 0.08, sy: 0.12, sxP: -0.06, syP: 0.12 },
+      { t: [-100, 0, -155], az: -28, azN: 0, el: 48, d: 1460, sx: 0, sy: 0.05, sxP: -0.13, syP: 0.03 },
+      { t: [RP[0][0], 0, RP[0][1]], az: -24, azN: -14, el: 46, d: 650, sx: 0, sy: 0.05, sxP: -0.17, syP: 0.04 },
+      { t: [W2[0], 0, W2[1]], az: 5, el: 56, d: 1190, dN: 1260, sx: 0.08, sy: 0.12, sxP: -0.06, syP: 0.12 },
       STOP_END,
     ];
     // азимуты без скачка через 360°
     const unwrap = (list) => { for (let i = 1; i < list.length; i++) { while (list[i] - list[i - 1] > 180) list[i] -= 360; while (list[i] - list[i - 1] < -180) list[i] += 360; } return list; };
     const AZ_W = unwrap(STOPS.map((s) => s.az));
+    const AZ_N = unwrap(STOPS.map((s) => s.azN ?? s.az));
     // последний отрезок кончается на SPAN хода; остаток (0,1) — камера стоит у дома, потом блок отпускается
     const LEGS = [11, 11, 8], SUM = LEGS.reduce((a, b) => a + b, 0), SPAN = 0.9;
     const WALK_MID = 0.55, OUT_E = 0.85;
@@ -586,11 +603,12 @@
     const cr = (p0, p1, p2, p3, t) => { const t2 = t * t, t3 = t2 * t; return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3); };
     const KEYS = (s, az, d) => [s.t[0], s.t[1], s.t[2], az, s.el, Math.log(d), s.sx, s.sy];
     const KS_W = STOPS.map((s, i) => KEYS(s, AZ_W[i], s.d));
+    const KS_N = STOPS.map((s, i) => KEYS({ ...s, sx: 0 }, AZ_N[i], s.dN ?? s.d));
     const KS_P = STOPS.map((s, i) => KEYS({ ...s, sx: s.sxP != null ? s.sxP : s.sx, sy: s.syP != null ? s.syP : s.sy }, AZ_W[i], s.dP || s.d));
     const cam = { tx: 0, ty: 0, tz: 0, az: 0, el: 0, d: 0, sx: 0, sy: 0, walk: 0, walkOn: false };
     function camAt(p) {
       const { leg, f, e } = flight(p);
-      const KS = panelIn() ? KS_P : KS_W;
+      const KS = narrow.matches && !capture ? KS_N : panelIn() ? KS_P : KS_W;
       const i0 = Math.max(0, leg - 1), i1 = leg, i2 = leg + 1, i3 = Math.min(KS.length - 1, leg + 2);
       const v = KS[i1].map((_, k) => cr(KS[i0][k], KS[i1][k], KS[i2][k], KS[i3][k], e));
       [cam.tx, cam.ty, cam.tz, cam.az, cam.el] = v; cam.d = Math.exp(v[5]); cam.sx = v[6]; cam.sy = v[7];
@@ -621,7 +639,7 @@
     const pin = '<span class="fl__hop"><span class="fl__pin">' + logo + '</span></span>';
     const wordmark = '<svg aria-hidden="true" viewBox="0 0 148 20"><use href="img/sprite/logo.svg#text"></use></svg>';
     const walkerEl = mk('fl--walker fl--marker', pin);
-    const endEl = mk('fl--end fl--marker', pin + '<span class="fl__plate fl__plate--brand">' + logo + wordmark + ' · 2&nbsp;этаж, пом.&nbsp;252</span>');
+    const endEl = mk('fl--end fl--marker', pin + '<span class="fl__plate fl__plate--brand">' + logo + wordmark + '<span><span class="fl__arrival-separator">· </span>2&nbsp;этаж, пом.&nbsp;252</span></span>');
     if (!D.entrance.confirmed) endEl.dataset.todo = 'office-entrance';
     const walkerHop = walkerEl.firstElementChild, endHop = endEl.firstElementChild;
     const markerHeight = 24;
@@ -670,10 +688,12 @@
       { el: metroEl, at: () => [metroX, 0, metroZ], metro: true },
       { el: mk('fl--place', '<span class="fl__plate fl__plate--brand">' + logo + 'Медиа Лайн</span>'),
         at: () => [towerCenter[0], officeTop + 40, towerCenter[1]], when: () => cam.walk < 0.9999 },
-      { el: mk('fl--place', '<span class="fl__plate">ТРЦ Dana Mall</span>'), at: () => [D.mall.c[0], D.mall.h, D.mall.c[1]],
+      { key: 'mall', el: mk('fl--place', '<span class="fl__plate">ТРЦ Dana Mall</span>'), at: () => [D.mall.c[0], D.mall.h, D.mall.c[1]],
         nearer: () => [D.mall.nearRoof[0], D.mall.h, D.mall.nearRoof[1]] },
       { el: mk('fl--place', '<span class="fl__plate">Национальная библиотека</span>'), at: () => [lc[0], L.h, lc[1]] },
     ];
+    const mallLabel = LB.find(label => label.key === 'mall');
+    const nearMallLabels = [...LB.slice(0, 2), mallLabel, ...LB.slice(2).filter(label => label !== mallLabel)];
     const measure = () => {
       rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
       walkerHeight = walkerHop.offsetHeight || 1;
@@ -686,7 +706,7 @@
     };
     const overRect = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
     let keepOut = [];
-    let leftEdge = 0, rightEdge = 0;
+    let leftEdge = 0, rightEdge = 0, topEdge = 0, guideTop = 0, cameraLift = 0;
     function measureLayout() {
       const s = stage.getBoundingClientRect();
       const bounds = (el) => {
@@ -694,7 +714,18 @@
         return [r.left - s.left, r.top - s.top, r.right - s.left, r.bottom - s.top];
       };
       keepOut = capture || active < 0 ? [] : [bounds(steps[active])];
-      if (!capture) keepOut.push(bounds(skip));
+      topEdge = (capture ? 1 : 10) * rem;
+      cameraLift = 0;
+      if (compactLayout()) {
+        const guideBox = bounds(guide);
+        guideTop = guideBox[1];
+        topEdge = (header?.offsetHeight ?? 0) + 1.2 * rem;
+        keepOut = [guideBox];
+        // Цель камеры находится посередине свободной области над подписью.
+        cameraLift = Math.max(0, (stageH - topEdge - guideTop + 1.4 * rem) / (2 * stageH));
+      } else if (!capture) {
+        keepOut.push(bounds(skip));
+      }
       leftEdge = rem;
       rightEdge = panelIn() ? panel.offsetLeft - rem : stageW - rem;
     }
@@ -702,18 +733,20 @@
     function placeLabels(dt, scrollActivity) {
       const taken = [...keepOut];
       const padding = 0.6 * rem;
-      const topEdge = (capture ? 1 : 10) * rem;
       const box = (x, y, w, h) => [x - padding, y - padding, x + w + padding, y + h + padding];
       const within = b => b[0] >= leftEdge && b[2] <= rightEdge && b[1] >= topEdge && b[3] <= stageH - rem;
       const fits = b => within(b) && !taken.some(area => overRect(b, area));
-      for (const label of LB) {
+      const showMall = compactLayout() && (active === 1 || active === 2);
+      for (const label of showMall ? nearMallLabels : LB) {
         const { el, w, h, pinWidth } = label;
         label.pt = label.at(dt, scrollActivity);
         let [px, py, depth] = toScreen(...label.pt);
-        if (label.nearer && !fits(box(px - w / 2, py - h, w, h))) {
+        const keepMall = showMall && label === mallLabel;
+        if (label.nearer && (keepMall ? (px < leftEdge || px > rightEdge) : !fits(box(px - w / 2, py - h, w, h)))) {
           [px, py, depth] = toScreen(...label.nearer());
         }
-        let x = px - (pinWidth || w) / 2;
+        const centered = phone.matches && !capture && el === endEl;
+        let x = px - (centered ? w : pinWidth || w) / 2;
         let y = py - h;
         let rect;
         let inBounds;
@@ -733,6 +766,19 @@
         } else {
           if (!label.pin && px >= leftEdge && px <= rightEdge) {
             x = Math.max(leftEdge + padding, Math.min(rightEdge - w - padding, x));
+          }
+          if (keepMall) {
+            const inset = padding + 1;
+            x = Math.max(leftEdge + inset, Math.min(rightEdge - w - inset, x));
+            y = Math.max(topEdge + inset, Math.min(guideTop - h - inset, y));
+            // Если рядом указатель, ищем ближайшее место чуть выше или ниже его границы.
+            if (!fits(box(x, y, w, h))) {
+              const alternatives = taken
+                .filter(area => x - padding < area[2] && x + w + padding > area[0])
+                .flatMap(area => [area[1] - h - inset, area[3] + inset]);
+              alternatives.sort((a, b) => Math.abs(a - y) - Math.abs(b - y));
+              y = alternatives.find(next => fits(box(x, next, w, h))) ?? y;
+            }
           }
           rect = box(x, y, w, h);
           inBounds = fits(rect);
@@ -887,7 +933,7 @@
       camera.aspect = aspect;
       camera.near = Math.max(5, d * 0.02);
       camera.far = d * 4 + 2500;
-      camera.setViewOffset(stageW, stageH, -cam.sx * stageW, cam.sy * stageH, stageW, stageH);
+      camera.setViewOffset(stageW, stageH, -cam.sx * stageW, Math.max(cam.sy, cameraLift) * stageH, stageW, stageH);
       camera.lookAt(target);
       camera.updateProjectionMatrix();
       scene.fog.near = d * 0.95;
@@ -913,11 +959,16 @@
     // В конце полёта можно повернуть карту и вернуть ракурс маршрута.
     let drag = null;
     const endDrag = () => { drag = null; section.classList.remove('is-dragging'); };
+    function showBack(visible) {
+      if (backBtn.hidden === !visible) return;
+      backBtn.hidden = !visible;
+      if (compactLayout()) measureLayout();
+    }
     function setFinal(on) {
       if (on === isFinal) return;
       isFinal = on;
       section.classList.toggle('is-final', on);
-      if (!on) { orbit.taz = orbit.tel = 0; backBtn.hidden = true; endDrag(); }
+      if (!on) { orbit.taz = orbit.tel = 0; showBack(false); endDrag(); }
     }
     view.addEventListener('pointerdown', (event) => {
       if (!isFinal || capture || event.button !== 0) return;
@@ -931,13 +982,14 @@
       orbit.tel = Math.min(30, Math.max(-24, orbit.tel + (event.clientY - drag.y) * 0.12));
       drag.x = event.clientX;
       drag.y = event.clientY;
-      if (Math.abs(orbit.taz) > 3 || Math.abs(orbit.tel) > 3) backBtn.hidden = false;
+      if (Math.abs(orbit.taz) > 3 || Math.abs(orbit.tel) > 3) showBack(true);
       requestFrame();
     });
     view.addEventListener('lostpointercapture', endDrag);
     backBtn.addEventListener('click', () => {
       orbit.taz = orbit.tel = 0;
-      backBtn.hidden = true;
+      if (compactLayout() && document.activeElement === backBtn) skip.focus({ preventScroll: true });
+      showBack(false);
       requestFrame();
     });
 

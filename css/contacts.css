@@ -8,12 +8,6 @@ html:has(:focus-visible) {
 
 .contacts-main {
   --contacts-green: #2BA84A;
-  --ml-logo-blue: #5FCBF6;
-  --ml-logo-violet: #4F59A3;
-  --ml-logo-pink: #F35989;
-  --ml-logo-coral: #F2643F;
-  --ml-logo-orange: #F88B3C;
-  --ml-logo-yellow: #F8EC42;
   --ml-old-blue: #00A7EA;
   --ml-old-purple: #8122FF;
   --ml-old-pink: #DA00FD;

@@ -158,6 +158,75 @@
   transition: opacity 0.2s;
 }
 
+@media (max-width: 1024px) {
+  .contacts-requisites__card {
+    padding: 2.4rem;
+  }
+
+  .contacts-requisites__top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.4rem;
+  }
+
+  .contacts-requisites__intro,
+  .contacts-requisites__actions {
+    justify-content: flex-start;
+  }
+
+  .contacts-requisites__actions {
+    flex-wrap: wrap;
+  }
+
+  .contacts-requisites__account {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 600px) {
+  .contacts-requisites__card {
+    padding: 1.6rem;
+  }
+
+  .contacts-requisites__intro {
+    gap: 1.2rem;
+  }
+
+  .contacts-requisites__pdf {
+    width: 4.8rem;
+    height: 4.8rem;
+  }
+
+  .contacts-requisites__pdf svg {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+
+  .contacts-requisites__more {
+    margin-top: 2.4rem;
+  }
+
+  .contacts-requisites__table,
+  .contacts-requisites__table tbody {
+    display: block;
+  }
+
+  .contacts-requisites__table tr {
+    display: grid;
+    gap: 0.4rem;
+    padding-block: 1.2rem;
+  }
+
+  .contacts-requisites__table :is(th, td) {
+    width: auto;
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .contacts-toast {
+    max-width: calc(100% - var(--padding) * 2);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .contacts-requisites :is(a, button, summary, summary svg, .contacts-toast.is-visible) {
     transition: none;

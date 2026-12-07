@@ -452,6 +452,121 @@
   display: none;
 }
 
+@media (width < 1280px) {
+  .contacts-route:not(.is-still-capture) .fly__track {
+    margin-inline: var(--fly-gutter);
+  }
+
+  .contacts-route:not(.is-still-capture) .fly__stage {
+    --fly-inset: 2.4rem;
+    overflow: hidden;
+    border-radius: 1.6rem;
+  }
+
+  .fly:not(.is-live) .fly__steps {
+    padding: var(--fly-inset);
+  }
+
+  .fly.is-live:not(.is-still-capture) .fly__guide {
+    position: absolute;
+    z-index: 3;
+    inset-inline: var(--fly-inset);
+    bottom: var(--fly-inset);
+    display: grid;
+    gap: 0.8rem;
+    pointer-events: none;
+  }
+
+  .fly.is-live:not(.is-still-capture) .fly__steps {
+    position: static;
+    width: min(72rem, 100%);
+  }
+
+  .fly.is-live:not(.is-still-capture) .fly__step {
+    padding: 2.4rem;
+  }
+
+  .fly.is-ready:not(.is-still-capture) .fly__controls {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+
+  .fly__controls :is(button, a) {
+    pointer-events: auto;
+  }
+
+  .fly.is-ready:not(.is-still-capture) .fly__skip {
+    position: static;
+    margin-inline-start: auto;
+  }
+
+  .fly__panel {
+    margin-top: 2.4rem;
+    padding: 2.4rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .contacts-route:not(.is-still-capture) .fly__stage {
+    --fly-inset: 1.6rem;
+  }
+
+  .fly.is-live:not(.is-still-capture) .fly__track {
+    height: 320svh;
+  }
+
+  .fly.is-live:not(.is-still-capture) .fly__step,
+  .fly__panel {
+    padding: 1.6rem;
+  }
+
+  .fly:not(.is-live) .fly__steps {
+    gap: 2.4rem;
+  }
+
+  .fly.is-ready:not(.is-still-capture) .fly__controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .fly.is-ready:not(.is-still-capture) .fly__skip {
+    grid-area: 1 / 2;
+    justify-self: end;
+    margin: 0;
+  }
+
+  .fly__controls .fly__back {
+    grid-area: 1 / 1;
+    justify-self: start;
+  }
+
+  .fly__controls .button-sm {
+    padding-inline: 0.8rem;
+    white-space: normal;
+  }
+
+  .fly__walk li {
+    grid-template-columns: 2.4rem 5.2rem minmax(0, 1fr);
+  }
+
+  .fly:not(.is-still-capture) .fly__labels .fl--end {
+    display: grid;
+    justify-items: center;
+    gap: 0.4rem;
+  }
+
+  .fly:not(.is-still-capture) .fl--end .fl__plate {
+    grid-row: 1;
+  }
+
+  .fly:not(.is-still-capture) .fl--end .fl__plate :is(img, svg, .fl__arrival-separator) {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fly__canvas,
   .fly__labels .fl,

@@ -51,83 +51,22 @@
   color: #C7C7D0;
 }
 
-@property --spot-angle {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
+@media (max-width: 1024px) {
+  .contacts-hero {
+    padding-block: 13.2rem 6rem;
+  }
+
+  .contacts-hero .breadcrumbs {
+    margin-bottom: 2.4rem;
+  }
 }
 
-@keyframes contacts-spot-turn {
-  to { --spot-angle: 360deg; }
-}
-
-@keyframes contacts-halo-turn {
-  to { rotate: 1turn; }
-}
-
-@media screen and (min-width: 1280px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  html:not(._dark-theme) .contacts-hero[data-hero-spotlight] {
-    --spot-colors: var(--ml-logo-blue), var(--ml-logo-violet), var(--ml-logo-pink),
-      var(--ml-logo-coral), var(--ml-logo-orange), var(--ml-logo-yellow), var(--ml-logo-blue);
-    --spot-radius: 16rem;
-    --spot-halo-radius: 32rem;
-    --spot-halo-opacity: 0.14;
-    --spot-fade-time: 0.4s;
-    position: relative;
-    isolation: isolate;
-    overflow: clip;
-    --spot-play-state: paused;
+@media (max-width: 600px) {
+  .contacts-hero {
+    padding-block: 8.8rem 3.2rem;
   }
 
-  html:not(._dark-theme) .contacts-hero[data-hero-spotlight].is-spotlight-active {
-    --spot-fade-time: 0.3s;
-    --spot-play-state: running;
-  }
-
-  html:not(._dark-theme) .contacts-hero[data-hero-spotlight]::before,
-  html:not(._dark-theme) .contacts-hero[data-hero-spotlight] h1[data-text]::after {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity var(--spot-fade-time) ease-out;
-  }
-
-  html:not(._dark-theme) .contacts-hero[data-hero-spotlight]::before {
-    content: "";
-    z-index: -1;
-    inset: 0 auto auto 0;
-    width: calc(2 * var(--spot-halo-radius));
-    height: calc(2 * var(--spot-halo-radius));
-    background: conic-gradient(var(--spot-colors));
-    mask-image: radial-gradient(circle var(--spot-halo-radius), currentColor, transparent);
-    translate: calc(var(--spot-x, 0px) - 50%) calc(var(--spot-y, 0px) - 50%);
-    animation: contacts-halo-turn 11s linear infinite var(--spot-play-state);
-  }
-
-  html:not(._dark-theme) .contacts-hero[data-hero-spotlight] h1[data-text] {
-    --spot-letter-x: calc(var(--spot-x, 0px) - var(--spot-title-left, 0px));
-    --spot-letter-y: calc(var(--spot-y, 0px) - var(--spot-title-top, 0px));
-    position: relative;
-    color: transparent;
-    -webkit-text-stroke: 1px var(--text-white);
-  }
-
-  html:not(._dark-theme) .contacts-hero[data-hero-spotlight] h1[data-text]::after {
-    content: attr(data-text) / "";
-    animation: contacts-spot-turn 11s linear infinite var(--spot-play-state);
-    -webkit-text-stroke: 0;
-    background: conic-gradient(from var(--spot-angle) at var(--spot-letter-x) var(--spot-letter-y), var(--spot-colors));
-    background-clip: text;
-    color: transparent;
-    mask-image: radial-gradient(circle var(--spot-radius) at var(--spot-letter-x) var(--spot-letter-y), var(--text-white) 60%, transparent);
-  }
-
-  html:not(._dark-theme) .contacts-hero[data-hero-spotlight].is-spotlight-active::before {
-    opacity: var(--spot-halo-opacity);
-  }
-
-  html:not(._dark-theme) .contacts-hero[data-hero-spotlight].is-spotlight-active h1[data-text]::after {
-    opacity: 1;
+  .contacts-hero .breadcrumbs {
+    margin-bottom: 1.6rem;
   }
 }

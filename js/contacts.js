@@ -46,243 +46,12 @@ function initContactsStatus() {
   }, 60_000 - (Date.now() % 60_000));
 }
 
-const contactsHoverQuery = 'screen and (min-width: 1280px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
-const contactsGlowDamping = 0.18;
-
-function initCardsGlow() {
-  const channels = document.querySelector('.contacts-channels');
-  if (!channels) return;
-
-  const root = document.documentElement;
-  const media = matchMedia(contactsHoverQuery);
-  const cardSelector = '.contacts-channels__card';
-  channels.dataset.cardsGlow = '';
-
-  let enabled = false;
-  let frame = 0;
-  let pointer;
-  let activeCard;
-  let rect;
-  let x;
-  let y;
-
-  function setCard(card) {
-    if (card === activeCard) return;
-    cancelAnimationFrame(frame);
-    frame = 0;
-    activeCard?.removeAttribute('data-card-glow-active');
-    activeCard = card;
-    if (!activeCard) return;
-    measureCard();
-    x = pointer.clientX - rect.left;
-    y = pointer.clientY - rect.top;
-  }
-
-  function measureCard() {
-    rect = activeCard.getBoundingClientRect();
-    const viewportWidth = root.clientWidth;
-    activeCard.style.setProperty('--card-halo-left', `${-rect.left}px`);
-    activeCard.style.setProperty('--card-halo-right', `${rect.right - viewportWidth}px`);
-  }
-
-  function paint() {
-    frame = 0;
-    const targetX = pointer.clientX - rect.left;
-    const targetY = pointer.clientY - rect.top;
-    const settled = Math.hypot(targetX - x, targetY - y) < 0.5;
-    x = settled ? targetX : x + (targetX - x) * contactsGlowDamping;
-    y = settled ? targetY : y + (targetY - y) * contactsGlowDamping;
-    activeCard.style.setProperty('--card-glow-x', `${x}px`);
-    activeCard.style.setProperty('--card-glow-y', `${y}px`);
-    if (!activeCard.hasAttribute('data-card-glow-active')) activeCard.dataset.cardGlowActive = '';
-    if (!settled) requestPaint();
-  }
-
-  function requestPaint() {
-    if (activeCard && !frame) frame = requestAnimationFrame(paint);
-  }
-
-  function forgetPointer() {
-    pointer = null;
-    setCard(null);
-  }
-
-  function updateAfterLayout() {
-    if (!pointer) return;
-    const target = document.elementFromPoint(pointer.clientX, pointer.clientY);
-    if (!channels.contains(target)) {
-      forgetPointer();
-      return;
-    }
-
-    const card = target.closest(cardSelector);
-    if (card && card === activeCard) measureCard();
-    else setCard(card);
-    requestPaint();
-  }
-
-  function syncMotion() {
-    const supported = media.matches && !root.classList.contains('_dark-theme');
-    if (enabled === supported) return;
-    enabled = supported;
-    if (enabled) return;
-
-    forgetPointer();
-    for (const card of channels.querySelectorAll(cardSelector)) {
-      for (const name of ['--card-glow-x', '--card-glow-y', '--card-halo-left', '--card-halo-right']) {
-        card.style.removeProperty(name);
-      }
-    }
-  }
-
-  channels.addEventListener('pointermove', event => {
-    if (!enabled || event.pointerType === 'touch') return;
-    pointer = event;
-    setCard(event.target.closest(cardSelector));
-    requestPaint();
-  }, { passive: true });
-  channels.addEventListener('pointerleave', forgetPointer);
-  channels.addEventListener('pointercancel', forgetPointer);
-  window.addEventListener('blur', forgetPointer);
-  window.addEventListener('resize', updateAfterLayout);
-  window.addEventListener('scroll', updateAfterLayout, { passive: true });
-  media.addEventListener('change', syncMotion);
-  new MutationObserver(syncMotion).observe(root, { attributes: true, attributeFilter: ['class'] });
-  syncMotion();
-}
-
-function initHeroSpotlight() {
-  const hero = document.querySelector('.contacts-hero');
-  const title = hero?.querySelector('h1[data-text]');
-  if (!title || !CSS.supports('(background-clip: text) and (content: attr(data-text) / "") and (mask-image: radial-gradient(black, transparent))')) return;
-
-  const root = document.documentElement;
-  const media = matchMedia(contactsHoverQuery);
-  let enabled = false;
-  let frame = 0;
-  let pointer;
-  let rect;
-  let x;
-  let y;
-
-  function measureHero() {
-    rect = hero.getBoundingClientRect();
-    const titleRect = title.getBoundingClientRect();
-    hero.style.setProperty('--spot-title-left', `${titleRect.left - rect.left}px`);
-    hero.style.setProperty('--spot-title-top', `${titleRect.top - rect.top}px`);
-  }
-
-  function paint() {
-    frame = 0;
-    const targetX = pointer.clientX - rect.left;
-    const targetY = pointer.clientY - rect.top;
-    const settled = Math.hypot(targetX - x, targetY - y) < 0.5;
-    x = settled ? targetX : x + (targetX - x) * contactsGlowDamping;
-    y = settled ? targetY : y + (targetY - y) * contactsGlowDamping;
-    hero.style.setProperty('--spot-x', `${x}px`);
-    hero.style.setProperty('--spot-y', `${y}px`);
-    if (!hero.classList.contains('is-spotlight-active')) hero.classList.add('is-spotlight-active');
-    if (!settled) requestPaint();
-  }
-
-  function requestPaint() {
-    if (!frame) frame = requestAnimationFrame(paint);
-  }
-
-  function forgetPointer() {
-    cancelAnimationFrame(frame);
-    frame = 0;
-    pointer = null;
-    hero.classList.remove('is-spotlight-active');
-  }
-
-  function trackPointer(event) {
-    if (!enabled || event.pointerType === 'touch') return;
-    if (!pointer) {
-      measureHero();
-      x = event.clientX - rect.left;
-      y = event.clientY - rect.top;
-    }
-
-    pointer = event;
-    requestPaint();
-  }
-
-  function updateAfterLayout() {
-    if (!pointer) return;
-    const target = document.elementFromPoint(pointer.clientX, pointer.clientY);
-    if (!hero.contains(target)) {
-      forgetPointer();
-      return;
-    }
-
-    measureHero();
-    requestPaint();
-  }
-
-  function syncMotion() {
-    const supported = media.matches && !root.classList.contains('_dark-theme');
-    if (enabled === supported) return;
-    enabled = supported;
-    hero.toggleAttribute('data-hero-spotlight', enabled);
-    if (enabled) return;
-
-    forgetPointer();
-    for (const name of ['--spot-x', '--spot-y', '--spot-title-left', '--spot-title-top']) {
-      hero.style.removeProperty(name);
-    }
-  }
-
-  hero.addEventListener('pointerenter', trackPointer, { passive: true });
-  hero.addEventListener('pointermove', trackPointer, { passive: true });
-  hero.addEventListener('pointerleave', forgetPointer);
-  hero.addEventListener('pointercancel', forgetPointer);
-  window.addEventListener('blur', forgetPointer);
-  window.addEventListener('resize', updateAfterLayout);
-  window.addEventListener('scroll', updateAfterLayout, { passive: true });
-  media.addEventListener('change', syncMotion);
-  new MutationObserver(syncMotion).observe(root, { attributes: true, attributeFilter: ['class'] });
-  syncMotion();
-}
-
 function initContactsKeyboard() {
   // Общие блоки копируются с главной. Добавляем подписи к их иконкам в браузере.
   document.querySelector('.header__social-link')?.setAttribute('aria-label', 'Telegram');
   for (const icon of document.querySelectorAll('.header a svg, .header button svg, .footer a svg, .footer button svg')) {
     icon.setAttribute('aria-hidden', 'true');
   }
-}
-
-function initProjectForm() {
-  const section = document.getElementById('contacts-project');
-  const form = section?.querySelector('form');
-  if (!form) return;
-
-  const anchor = '#' + section.id;
-  for (const link of document.querySelectorAll(`a[href="${anchor}"]`)) {
-    link.addEventListener('click', (event) => {
-      if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-
-      event.preventDefault();
-      if (location.hash !== anchor) history.pushState(null, '', anchor);
-      section.focus({ preventScroll: true });
-      // При плавной прокрутке загрузка 3D-карты может сместить форму.
-      section.scrollIntoView({ behavior: 'instant' });
-    });
-  }
-
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const data = new FormData(form);
-    const subject = encodeURIComponent('Обсуждение проекта');
-    const body = encodeURIComponent([
-      `Имя: ${data.get('name').trim()}`,
-      `Email: ${data.get('email').trim()}`,
-      '',
-      data.get('project').trim(),
-    ].join('\r\n'));
-    window.location.href = `${form.action}?subject=${subject}&body=${body}`;
-  });
 }
 
 function initVisitLightbox(gallery) {
@@ -297,6 +66,9 @@ function initVisitLightbox(gallery) {
   const settings = {
     ...vbox.settings,
     titleattr: 'data-title',
+    overlayColor: 'rgba(0, 0, 0, 0.9)',
+    titlePosition: 'bottom',
+    titleStyle: 'pill',
     onPreOpen(photo) {
       if (vbox.settings.onPreOpen(photo) === false) return false;
       opener = photo;
@@ -365,9 +137,11 @@ function initVisitSwiper() {
   if (!window.Swiper) return;
 
   const slideGap = () => parseFloat(getComputedStyle(document.documentElement).fontSize) * 2;
+  const phone = window.matchMedia('(max-width: 600px)');
+  const slidesPerView = () => phone.matches ? 1.01 : 3;
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const swiper = new window.Swiper(gallery.querySelector('.swiper'), {
-    slidesPerView: 3,
+    slidesPerView: slidesPerView(),
     speed: motion.matches ? 0 : 800,
     watchOverflow: true,
     spaceBetween: slideGap(),
@@ -379,8 +153,10 @@ function initVisitSwiper() {
 
   window.addEventListener('resize', () => {
     const gap = slideGap();
-    if (gap === swiper.params.spaceBetween) return;
+    const slides = slidesPerView();
+    if (gap === swiper.params.spaceBetween && slides === swiper.params.slidesPerView) return;
     swiper.params.spaceBetween = gap;
+    swiper.params.slidesPerView = slides;
     swiper.update();
   });
   motion.addEventListener('change', () => {
@@ -404,7 +180,6 @@ function initYandexMap() {
   const view = block.querySelector('[data-visit-map-view]');
   const fallback = block.querySelector('[data-visit-map-fallback]');
   const status = block.querySelector('[data-visit-map-status]');
-  const route = block.querySelector('[data-visit-map-route]');
   const external = block.querySelector('[data-visit-map-external]');
   const hasCoordinates = (point) => Number.isFinite(point?.lat) && Number.isFinite(point?.lon)
     && Math.abs(point.lat) <= 90 && Math.abs(point.lon) <= 180 && (point.lat !== 0 || point.lon !== 0);
@@ -413,11 +188,7 @@ function initYandexMap() {
   if (!hasCoordinates(config?.office)) return;
 
   const { lat, lon } = config.office;
-  const confirmedEntrance = hasCoordinates(config.entrance) && config.entrance.confirmed === true;
-  const destination = confirmedEntrance ? config.entrance : config.office;
   external.href = `https://yandex.by/maps/?pt=${lon},${lat}&z=17&l=map`;
-  route.href = `https://yandex.by/maps/?rtext=~${destination.lat},${destination.lon}&rtt=pd`;
-  if (confirmedEntrance) delete route.dataset.todo;
   status.textContent = 'Карта загружается';
 
   function showMap(element) {
@@ -613,10 +384,7 @@ function initClientsMarquee() {
 document.addEventListener('DOMContentLoaded', () => {
   initContactsMessengers();
   initContactsStatus();
-  initCardsGlow();
-  initHeroSpotlight();
   initContactsKeyboard();
-  initProjectForm();
   initVisitSwiper();
   initYandexMap();
   initContactsCopy();
