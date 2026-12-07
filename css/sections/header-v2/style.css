@@ -1,0 +1,30 @@
+.header__inner {
+  padding: 1.8rem 3rem;
+}
+@media (max-width: 600px) {
+  .header__inner {
+    padding: 0.9rem 1.2rem;
+  }
+}
+
+.header__logo .icon-logo {
+  width: 7.4rem;
+  height: 4.2rem;
+}
+@media (max-width: 600px) {
+  .header__logo .icon-logo {
+    width: 3.9rem;
+    height: 1.9rem;
+  }
+}
+
+.header__logo .icon-text {
+  height: 3rem;
+  width: 17rem;
+}
+@media (max-width: 600px) {
+  .header__logo .icon-text {
+    width: 8.9rem;
+    height: 1.1rem;
+  }
+}

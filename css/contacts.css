@@ -1,0 +1,49 @@
+html {
+  scroll-padding-top: 12rem;
+}
+
+html:has(:focus-visible) {
+  scroll-behavior: auto;
+}
+
+.contacts-main {
+  --contacts-green: #2BA84A;
+  --ml-logo-blue: #5FCBF6;
+  --ml-logo-violet: #4F59A3;
+  --ml-logo-pink: #F35989;
+  --ml-logo-coral: #F2643F;
+  --ml-logo-orange: #F88B3C;
+  --ml-logo-yellow: #F8EC42;
+  --ml-old-blue: #00A7EA;
+  --ml-old-purple: #8122FF;
+  --ml-old-pink: #DA00FD;
+  --ml-old-orange: #FF5428;
+  --ml-old-yellow: #FABB33;
+}
+
+@media (min-width: 1280px) {
+  /* Межсекционный отступ как у .mb-180 на главной. */
+  html:not(._dark-theme) :is(.contacts-overview > .contacts-hero, .contacts-main > .contacts-clients) {
+    margin-block: 0 18rem;
+  }
+
+  /* Слайдер примыкает к футеру. */
+  html:not(._dark-theme) .contacts-main > .slider-about {
+    height: auto;
+  }
+}
+
+.contacts-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:is(a, button, summary, input, textarea, select, [role="button"], [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--primary-main);
+  outline-offset: 2px;
+  transition-property: color, background-color, border-color, opacity, transform, width;
+}

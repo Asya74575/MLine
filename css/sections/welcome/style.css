@@ -1,0 +1,191 @@
+.welcome {
+  overflow: hidden;
+}
+.welcome__inner {
+  overflow: hidden;
+}
+.welcome .section-head {
+  margin-top: 3.2rem;
+}
+@media (max-width: 1024px) {
+  .welcome .section-head {
+    margin-top: 2rem;
+  }
+}
+
+.welcome-track {
+  overflow: hidden;
+  cursor: -webkit-grab;
+  cursor: grab;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+      -ms-user-select: none;
+          user-select: none;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  gap: 8px;
+  width: -webkit-fit-content;
+  width: -moz-fit-content;
+  width: fit-content;
+  -webkit-transition: none;
+  transition: none;
+  padding: 1.2rem 0 1.2rem 1.2rem;
+}
+
+.welcome-track.completed .welcome-item {
+  opacity: 1;
+  translate: opacity 0.4s;
+}
+
+.welcome-item {
+  --padding-box: 1.2rem;
+  -ms-flex-negative: 0;
+      flex-shrink: 0;
+  width: -webkit-max-content;
+  width: -moz-max-content;
+  width: max-content;
+  height: 70rem;
+  border-radius: 1.6rem;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+      -ms-user-select: none;
+          user-select: none;
+}
+.welcome-item:hover:before {
+  background: transparent;
+}
+.welcome-item:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  background: rgba(11, 11, 11, 0.4);
+  -webkit-transition: all 0.4s;
+  transition: all 0.4s;
+}
+@media (max-width: 600px) {
+  .welcome-item:before {
+    background: transparent;
+  }
+}
+.welcome-item:hover .welcome-item__label span {
+  opacity: 1;
+  max-width: 30rem;
+}
+.welcome-item:hover .welcome-item__play {
+  opacity: 1;
+}
+@media (max-width: 1024px) {
+  .welcome-item {
+    height: 44.4rem;
+  }
+}
+.welcome-item__video {
+  width: 100%;
+  height: 100%;
+  -o-object-fit: cover;
+     object-fit: cover;
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: none;
+}
+.welcome-item__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  -webkit-transform: translate(-50%, -50%);
+      -ms-transform: translate(-50%, -50%);
+          transform: translate(-50%, -50%);
+  z-index: 2;
+  width: 7.2rem;
+  height: 7.2rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.031372549);
+  -webkit-backdrop-filter: blur(100px);
+          backdrop-filter: blur(100px);
+  opacity: 0;
+  -webkit-transition: opacity 0.4s ease-in-out;
+  transition: opacity 0.4s ease-in-out;
+}
+.welcome-item__play svg {
+  width: 2.5rem;
+  height: 2.6rem;
+  color: #fff;
+}
+.welcome-item__img {
+  width: 100%;
+  -o-object-fit: cover;
+     object-fit: cover;
+  height: 100%;
+  -o-object-position: left;
+     object-position: left;
+  display: block;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+      -ms-user-select: none;
+          user-select: none;
+  pointer-events: none;
+}
+.welcome-item__label {
+  position: absolute;
+  z-index: 1;
+  padding: 0.7rem 1.4rem 0.7rem 2.6rem;
+  font-weight: 700;
+  font-size: 1.9rem;
+  line-height: 1;
+  color: var(--text-white);
+  bottom: var(--padding-box);
+  left: var(--padding-box);
+  -webkit-backdrop-filter: blur(40px);
+          backdrop-filter: blur(40px);
+  background: rgba(253, 253, 253, 0.0196078431);
+  border-radius: 0.7rem;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  gap: 0.4rem;
+}
+@media (max-width: 600px) {
+  .welcome-item__label {
+    font-size: 1.3rem;
+    padding: 0.5rem 1.2rem 0.5rem 2rem;
+  }
+}
+.welcome-item__label span {
+  max-width: 0;
+  opacity: 0;
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  -webkit-transition: max-width 0.4s ease-in-out, opacity 0.3s ease-in-out, padding 0.4s ease-in-out;
+  transition: max-width 0.4s ease-in-out, opacity 0.3s ease-in-out, padding 0.4s ease-in-out;
+}
+.welcome-item__label::before {
+  position: absolute;
+  top: 50%;
+  left: 1.4rem;
+  -webkit-transform: translateY(-50%);
+      -ms-transform: translateY(-50%);
+          transform: translateY(-50%);
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: var(--primary-main);
+}
+@media (max-width: 600px) {
+  .welcome-item__label::before {
+    left: 0.8rem;
+  }
+}

@@ -1,0 +1,461 @@
+:root {
+  --map-bg: var(--bg-secondary);
+  --map-parking: #ECECF0;
+  --map-park: #E6E7EA;
+  --map-tree: #DCDDE2;
+  --map-tree-2: #D3D4DA;
+  --map-water: #DEDFE6;
+  --map-fountain-water: #9ABFD4;
+  --map-fountain-jet: #75A3BE;
+  --map-road-path: #EAEAEE;
+  --map-road-minor: #F7F7F9;
+  --map-road-street: #FBFBFC;
+  --map-road-major: #FFFFFF;
+  --map-bld: var(--bg-primary);
+  --map-bld-edge: var(--color-stroke);
+  --map-glass: #E4E6EC;
+  --map-glass-edge: #B2B2C2;
+  --map-office: var(--primary-disabled);
+  --map-office-edge: var(--primary-main);
+  --map-route: var(--text-primary);
+  --map-route-case: #FFFFFF;
+  --map-packet: var(--primary-main);
+  --map-beam: var(--primary-main);
+  --map-beam-glow: var(--primary-disabled);
+}
+
+.contacts-route {
+  --fly-gutter: max(var(--padding), calc((100% - 192rem) / 2 + var(--padding)));
+  --fly-shadow: 0 2px 10px 0 rgba(32,32,38,.149);
+  --fly-wash-strong: color-mix(in srgb, var(--map-bg) 94%, transparent);
+  --fly-wash-soft: color-mix(in srgb, var(--map-bg) 70%, transparent);
+}
+
+.fly__track,
+.fly__stage {
+  position: relative;
+}
+
+.fly__stage {
+  background: var(--map-bg);
+}
+
+@media (min-width: 1280px) {
+  :root:not(._dark-theme) .contacts-route:not(.is-still-capture) .fly__track {
+    margin-inline: var(--fly-gutter);
+  }
+
+  :root:not(._dark-theme) .contacts-route:not(.is-still-capture) .fly__stage {
+    --fly-gutter: 3.2rem;
+    overflow: hidden;
+    border-radius: 1.6rem;
+  }
+
+  :root:not(._dark-theme) .contacts-route:not(.is-live) .fly__stage {
+    background: transparent;
+  }
+
+  :root:not(._dark-theme) .contacts-route:not(.is-live) .fly__still {
+    border-radius: inherit;
+  }
+
+  :root:not(._dark-theme) .contacts-route:not(.is-live) .fly__steps {
+    background: var(--map-bg);
+  }
+}
+
+.fly__still {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1800 / 896;
+  object-fit: cover;
+}
+
+.fly__prompt {
+  display: none;
+}
+
+.fly__view {
+  display: none;
+}
+
+.fly__steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 33rem), 1fr));
+  gap: 3.2rem;
+  padding: 3.2rem var(--fly-gutter);
+  list-style: none;
+}
+
+.fly__step .h2 {
+  margin: 0.8rem 0;
+}
+
+.fly__step .text-md,
+.fly__walk .text-sm,
+.fly__osm {
+  color: var(--text-tertiary);
+}
+
+.fly__after:empty {
+  display: none;
+}
+
+.fly__panel {
+  margin-top: 3.2rem;
+  padding: 3.2rem;
+  border-radius: 1.6rem;
+  background: var(--bg-primary);
+  box-shadow: var(--fly-shadow);
+}
+
+.fly__walk {
+  margin: 0.8rem 0 1.6rem;
+  padding: 0;
+  list-style: none;
+}
+
+.fly__walk li {
+  display: grid;
+  grid-template-columns: 2.4rem 8.6rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+}
+
+.fly__walk li + li {
+  border-top: 1px solid var(--color-stroke);
+}
+
+.fly__walk svg {
+  width: 2.4rem;
+  height: 2.4rem;
+}
+
+.fly__time {
+  white-space: nowrap;
+}
+
+.fly__time .h1 {
+  color: var(--text-primary);
+}
+
+.fly__parking {
+  margin-bottom: 0.8rem;
+}
+
+.fly__actions {
+  display: grid;
+  justify-items: start;
+  gap: 0.8rem;
+  margin: 1.6rem 0;
+}
+
+.fly__back[hidden],
+.fly__skip {
+  display: none;
+}
+
+.fly__osm a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.fly.is-live .fly__track {
+  height: 400svh;
+}
+
+.fly.is-live .fly__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.fly.is-live.is-pinned .fly__stage {
+  position: fixed;
+  left: var(--fly-x);
+  width: var(--fly-w);
+}
+
+.fly.is-live .fly__view {
+  display: block;
+  position: absolute;
+  inset: 0;
+  touch-action: pan-y;
+}
+
+.fly.is-live:not(.is-ready) .fly__still {
+  height: 100%;
+}
+
+.fly.is-ready .fly__still {
+  display: none;
+}
+
+.fly.is-ready .fly__prompt {
+  display: inline;
+}
+
+.fly__canvas,
+.fly__over {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.fly__canvas {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.fly.is-ready .fly__canvas {
+  opacity: 1;
+}
+
+.fly__view::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--fly-wash-strong), var(--fly-wash-soft) 24%, transparent 44%);
+  mask-image: linear-gradient(0deg, var(--map-bg) 34%, transparent 62%);
+}
+
+.fly__labels,
+.fly__over {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.fly__labels {
+  z-index: 1;
+}
+
+.fly__over {
+  right: auto;
+  bottom: auto;
+  will-change: transform;
+  z-index: 2;
+}
+
+.fly.is-live .fly__steps {
+  position: absolute;
+  z-index: 3;
+  left: var(--fly-gutter);
+  bottom: 7.2rem;
+  width: min(72rem, 55%);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  pointer-events: none;
+}
+
+.fly.is-live .fly__step {
+  grid-area: 1 / 1;
+  align-self: end;
+  padding: 3.2rem;
+  border-radius: 1.6rem;
+  background: color-mix(in srgb, var(--bg-primary) 85%, transparent);
+}
+
+.fly.is-live .fly__step:not(.is-on) {
+  /* Все остановки остаются доступны программе чтения с экрана. */
+  opacity: 0;
+}
+
+.fly.is-live .fly__step.is-on {
+  pointer-events: auto;
+}
+
+.fly.is-panel-in .fly__panel {
+  position: absolute;
+  z-index: 3;
+  top: 12rem;
+  right: var(--fly-gutter);
+  width: 44.2rem;
+  max-height: calc(100% - 22rem);
+  margin: 0;
+  overflow: auto;
+  overscroll-behavior: auto;
+}
+
+.fly.is-ready .fly__skip {
+  display: flex;
+  position: absolute;
+  z-index: 3;
+  right: var(--fly-gutter);
+  bottom: 3.2rem;
+  background: var(--bg-primary);
+}
+
+.fly.is-ready .fly__skip:hover {
+  background: var(--bg-secondary);
+}
+
+.fly__skip svg {
+  rotate: 90deg;
+}
+
+.fly.is-final .fly__view {
+  cursor: grab;
+}
+
+.fly.is-dragging .fly__view {
+  cursor: grabbing;
+}
+
+/* Плашки ориентиров и метки в проекции камеры. */
+.fly__labels .fl {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  transition: opacity 0.25s;
+}
+
+.fly__labels .fl.is-off {
+  opacity: 0;
+}
+
+.fly__labels .fl__plate {
+  display: block;
+  padding: 0.6rem 1.4rem;
+  border-radius: 100px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  box-shadow: var(--fly-shadow);
+  font-weight: 600;
+  font-size: 1.4rem;
+  line-height: 2.2rem;
+}
+
+.fl--metro,
+.fl--end {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.fl--metro.is-flip {
+  flex-direction: row-reverse;
+}
+
+.fl--metro.is-at-exit {
+  gap: 2.6rem;
+}
+
+.fl--metro .fl__m {
+  display: block;
+  flex: none;
+  width: 3.2rem;
+  height: 3.2rem;
+}
+
+.fly__labels .fl--marker {
+  z-index: 1;
+  will-change: transform, opacity;
+}
+
+.fl__hop {
+  display: block;
+  width: max-content;
+  transform-origin: 50% 100%;
+}
+
+.fl__pin {
+  --fly-pin-size: 5.6rem;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: var(--fly-pin-size);
+  height: calc(var(--fly-pin-size) + 0.8rem);
+  transition: translate 0.25s;
+}
+
+.fl__pin::before {
+  content: "";
+  width: var(--fly-pin-size);
+  height: var(--fly-pin-size);
+  border-radius: 50%;
+  background: var(--bg-primary);
+  box-shadow: var(--fly-shadow);
+}
+
+.fl__pin::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 0.8rem;
+  height: 0.9rem;
+  background: var(--primary-main);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.fl__pin img {
+  position: absolute;
+  top: 1.2rem;
+  width: 3.2rem;
+  height: 3.2rem;
+  object-fit: contain;
+}
+
+.fl--walker.is-off.is-in-metro .fl__pin {
+  translate: 0 40%;
+}
+
+.fl--end .fl__pin {
+  --fly-pin-size: 6.4rem;
+  height: calc(var(--fly-pin-size) + 1.2rem);
+}
+
+.fl--end .fl__pin::after {
+  width: 1.2rem;
+  height: 1.3rem;
+}
+
+.fl--end .fl__pin img {
+  width: 4rem;
+  height: 4rem;
+}
+
+.fly__labels .fl__plate--brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.fl__plate--brand img {
+  width: 1.6rem;
+  height: 1.6rem;
+  object-fit: contain;
+}
+
+.fl--end .fl__plate svg {
+  width: 8.9rem;
+  height: 1.3rem;
+}
+
+.fly.is-still-capture .fly__track {
+  height: auto;
+}
+
+.fly.is-still-capture .fly__stage {
+  position: relative;
+}
+
+.fly.is-still-capture .fly__view::after,
+.fly.is-still-capture .fly__steps,
+.fly.is-still-capture .fly__after,
+.fly.is-still-capture .fly__skip {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fly__canvas,
+  .fly__labels .fl,
+  .fl__pin {
+    transition: none;
+  }
+}
