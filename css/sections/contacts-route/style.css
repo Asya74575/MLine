@@ -430,23 +430,25 @@ html._dark-theme {
   object-fit: contain;
 }
 
-.fl--walker.is-off.is-in-metro .fl__pin {
-  translate: 0 40%;
-}
+@media (width > 1025px) {
+  .fl--walker.is-off.is-in-metro .fl__pin {
+    translate: 0 40%;
+  }
 
-.fl--end .fl__pin {
-  --fly-pin-size: 6.4rem;
-  height: calc(var(--fly-pin-size) + 1.2rem);
-}
+  .fl--end .fl__pin {
+    --fly-pin-size: 6.4rem;
+    height: calc(var(--fly-pin-size) + 1.2rem);
+  }
 
-.fl--end .fl__pin::after {
-  width: 1.2rem;
-  height: 1.3rem;
-}
+  .fl--end .fl__pin::after {
+    width: 1.2rem;
+    height: 1.3rem;
+  }
 
-.fl--end .fl__pin img {
-  width: 4rem;
-  height: 4rem;
+  .fl--end .fl__pin img {
+    width: 4rem;
+    height: 4rem;
+  }
 }
 
 .fly__labels .fl__plate--brand {

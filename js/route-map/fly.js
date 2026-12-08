@@ -27,6 +27,7 @@
   const coarse = matchMedia('(pointer: coarse)').matches;
   const wide = matchMedia('(min-width: 1280px)');
   const narrow = matchMedia('(max-width: 1024px)');
+  const steadyMarker = matchMedia('(max-width: 1025px)');
   const phone = matchMedia('(max-width: 600px)');
   const panelIn = () => section.classList.contains('is-panel-in');
   const qs = new URLSearchParams(location.search);
@@ -713,7 +714,7 @@
       walkPrev = w;
       // Шаг зависит от пройденного расстояния, а высота подскока гаснет при замедлении.
       const stride = 0.5 - 0.5 * Math.cos(distance * 2 * Math.PI / 16);
-      const hop = -stride * 0.3 * rem * Math.min(1, speed / 65) ** 2 * scrollActivity;
+      const hop = steadyMarker.matches ? 0 : -stride * 0.3 * rem * Math.min(1, speed / 65) ** 2 * scrollActivity;
       walkerEl.classList.toggle('is-in-metro', !cam.walkOn);
       return projectPin(walkerHop, routeAt(w), hop);
     }

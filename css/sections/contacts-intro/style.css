@@ -3,22 +3,50 @@
 }
 
 .contacts-hero {
+  --contacts-hero-blue: #4487F1;
+  --contacts-hero-shade: var(--text-primary);
+  position: relative;
+  isolation: isolate;
   padding: 16rem 0 9.6rem;
-  background-color: var(--text-secondary);
+  background-color: var(--contacts-hero-blue);
   color: var(--text-white);
+}
+
+._dark-theme .contacts-hero {
+  --contacts-hero-shade: var(--bg-secondary);
+}
+
+.contacts-hero::before,
+.contacts-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.contacts-hero::before {
+  background: url("../../../img/contacts/hero-waves.webp") center / cover no-repeat;
+  opacity: 0.1;
+}
+
+/* Затемнение сохраняет контраст текста и прозрачного хедера. */
+.contacts-hero::after {
+  background-color: var(--contacts-hero-shade);
+  opacity: 0.28;
 }
 
 .contacts-hero .breadcrumbs {
   margin-bottom: 4.8rem;
 }
 
-.contacts-hero .breadcrumbs a:hover,
+.contacts-hero :is(.breadcrumbs a, .breadcrumbs span, .section-head__text),
 .contacts-hero .section-head__title {
   color: var(--text-white);
 }
 
-.contacts-hero .section-head__text {
-  color: #C7C7D0;
+.contacts-hero .breadcrumbs a:hover {
+  text-decoration: underline;
 }
 
 .contacts-hero__actions {
@@ -56,59 +84,20 @@
 }
 
 .contacts-hero .button-outline:hover {
-  border-color: #C7C7D0;
-  color: #C7C7D0;
+  background-color: color-mix(in srgb, var(--contacts-hero-shade) 20%, transparent);
+  border-color: var(--text-white);
+  color: var(--text-white);
 }
 
 @media (min-width: 1280px) {
-  .contacts-hero {
-    --contacts-hero-shade: var(--text-primary);
-    position: relative;
-    isolation: isolate;
-    background-color: #4487F1;
-  }
-
-  ._dark-theme .contacts-hero {
-    --contacts-hero-shade: var(--bg-secondary);
-  }
-
-  .contacts-hero::before,
-  .contacts-hero::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-  }
-
   /* Масштаб и смещение слоя волн взяты из фрейма Figma. */
   .contacts-hero::before {
-    background: url("../../../img/contacts/hero-waves.webp") -0.37vw calc(50% - 7.7vw) / 114.98% auto no-repeat;
-    opacity: 0.1;
-  }
-
-  /* Затемнение сохраняет контраст текста и прозрачного хедера. */
-  .contacts-hero::after {
-    background-color: var(--contacts-hero-shade);
-    opacity: 0.28;
-  }
-
-  .contacts-hero :is(.breadcrumbs a, .breadcrumbs span, .section-head__text) {
-    color: var(--text-white);
-  }
-
-  .contacts-hero .breadcrumbs a:hover {
-    text-decoration: underline;
-  }
-
-  .contacts-hero .button-outline:hover {
-    background-color: color-mix(in srgb, var(--contacts-hero-shade) 20%, transparent);
-    border-color: var(--text-white);
-    color: var(--text-white);
+    background-position: -0.37vw calc(50% - 7.7vw);
+    background-size: 114.98% auto;
   }
 }
 
-@media (min-width: 1280px) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
   .contacts-hero {
     overflow: clip;
   }
@@ -132,16 +121,6 @@
   /* Масштаб удерживает края изображения за краями блока при сдвиге. */
   to {
     transform: translate(5.5%, 3%) scale(1.17);
-  }
-}
-
-@media (width < 1280px) {
-  ._dark-theme .contacts-hero .breadcrumbs :is(a, span) {
-    color: #C7C7D0;
-  }
-
-  ._dark-theme .contacts-hero .breadcrumbs a:hover {
-    color: var(--text-white);
   }
 }
 
