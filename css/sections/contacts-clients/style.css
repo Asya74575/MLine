@@ -36,6 +36,7 @@
 }
 
 .contacts-clients__item {
+  --client-surface: var(--bg-primary);
   display: grid;
   flex: none;
   place-items: center;
@@ -43,7 +44,14 @@
   height: 12rem;
   border: 1px solid var(--color-stroke);
   border-radius: 1.6rem;
-  background: var(--bg-primary);
+  background: var(--client-surface);
+}
+
+._dark-theme .contacts-clients__item {
+  /* Светлая подложка сохраняет читаемость оригинальных тёмных знаков. */
+  --client-surface: color-mix(in srgb, var(--text-tertiary) 60%, var(--text-white));
+  --client-hover-surface: var(--text-white);
+  --client-logo-opacity: 0.85;
 }
 
 .contacts-clients__item img {
@@ -54,7 +62,7 @@
   max-height: 6rem;
   object-fit: contain;
   filter: grayscale(1);
-  opacity: 0.6;
+  opacity: var(--client-logo-opacity, 0.6);
   transition: filter 0.3s, opacity 0.3s;
 }
 
@@ -70,13 +78,13 @@
   .contacts-clients__item:nth-child(5n + 4) { --client-accent: var(--ml-old-orange); }
   .contacts-clients__item:nth-child(5n + 5) { --client-accent: var(--ml-old-yellow); }
 
-  html:not(._dark-theme) .contacts-clients__item:hover {
-    background-color: color-mix(in srgb, var(--client-accent) 16%, var(--bg-primary));
-    border-color: color-mix(in srgb, var(--client-accent) 45%, var(--bg-primary));
+  .contacts-clients__item:hover {
+    background-color: color-mix(in srgb, var(--client-accent) 16%, var(--client-hover-surface, var(--client-surface)));
+    border-color: color-mix(in srgb, var(--client-accent) 45%, var(--client-hover-surface, var(--client-surface)));
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    html:not(._dark-theme) .contacts-clients__item {
+    .contacts-clients__item {
       transition: background-color 0.3s, border-color 0.3s;
     }
   }
@@ -99,8 +107,14 @@
     animation: contacts-clients-line 60s linear infinite paused;
   }
 
-  .contacts-clients__viewport.is-in-view:not(:hover, :focus-within) .contacts-clients__track {
+  .contacts-clients__viewport.is-in-view:not(:focus-visible) .contacts-clients__track {
     animation-play-state: running;
+  }
+
+  @media (hover: hover) {
+    .contacts-clients__viewport.is-in-view:is(:hover, :focus-within) .contacts-clients__track {
+      animation-play-state: paused;
+    }
   }
 }
 
@@ -113,5 +127,54 @@
 
   .contacts-clients :is(a, img) {
     transition: none;
+  }
+}
+
+@media (max-width: 1024px) {
+  .contacts-clients {
+    margin-block: 6rem;
+  }
+
+  .contacts-clients__head {
+    margin-bottom: 2.4rem;
+  }
+}
+
+@media (600px < width <= 1024px) {
+  .contacts-clients__viewport {
+    /* Оставляем место нижней рамке при округлении дробной высоты. */
+    padding-bottom: 1px;
+  }
+}
+
+@media (max-width: 600px) {
+  .contacts-clients__head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 1.6rem;
+  }
+
+  .contacts-clients__head a {
+    align-self: stretch;
+    width: auto;
+  }
+
+  .contacts-clients__track {
+    margin-inline-start: var(--padding);
+  }
+
+  .contacts-clients__list {
+    gap: 1.6rem;
+    padding-inline-end: 1.6rem;
+  }
+
+  .contacts-clients__item {
+    width: 16rem;
+    height: 8rem;
+  }
+
+  .contacts-clients__item img {
+    max-width: 11rem;
+    max-height: 4rem;
   }
 }

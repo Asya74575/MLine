@@ -24,6 +24,27 @@
   --map-beam-glow: var(--primary-disabled);
 }
 
+html._dark-theme {
+  --map-parking: #292931;
+  --map-park: #2C2E36;
+  --map-tree: #353B45;
+  --map-tree-2: #444B56;
+  --map-water: #2D4050;
+  --map-fountain-water: #4F758F;
+  --map-fountain-jet: #81ACC5;
+  --map-road-path: #32323C;
+  --map-road-minor: #3C3C47;
+  --map-road-street: #444450;
+  --map-road-major: #4D4D5A;
+  --map-bld: #41414E;
+  --map-bld-edge: #636371;
+  --map-glass: #303642;
+  --map-glass-edge: #586574;
+  --map-office: #924C3B;
+  --map-route-case: var(--bg-primary);
+  --map-beam-glow: #FFBAA9;
+}
+
 .contacts-route {
   --fly-gutter: max(var(--padding), calc((100% - 192rem) / 2 + var(--padding)));
   --fly-shadow: 0 2px 10px 0 rgba(32,32,38,.149);
@@ -41,27 +62,31 @@
 }
 
 @media (min-width: 1280px) {
-  :root:not(._dark-theme) .contacts-route:not(.is-still-capture) .fly__track {
+  .contacts-route:not(.is-still-capture) .fly__track {
     margin-inline: var(--fly-gutter);
   }
 
-  :root:not(._dark-theme) .contacts-route:not(.is-still-capture) .fly__stage {
+  .contacts-route:not(.is-still-capture) .fly__stage {
     --fly-gutter: 3.2rem;
     overflow: hidden;
     border-radius: 1.6rem;
   }
 
-  :root:not(._dark-theme) .contacts-route:not(.is-live) .fly__stage {
+  .contacts-route:not(.is-live) .fly__stage {
     background: transparent;
   }
 
-  :root:not(._dark-theme) .contacts-route:not(.is-live) .fly__still {
+  .contacts-route:not(.is-live) .fly__still {
     border-radius: inherit;
   }
 
-  :root:not(._dark-theme) .contacts-route:not(.is-live) .fly__steps {
+  .contacts-route:not(.is-live) .fly__steps {
     background: var(--map-bg);
   }
+}
+
+.fly__picture {
+  display: block;
 }
 
 .fly__still {
@@ -152,7 +177,7 @@
 }
 
 .fly__back[hidden],
-.fly__skip {
+.fly__controls {
   display: none;
 }
 
@@ -185,11 +210,11 @@
   touch-action: pan-y;
 }
 
-.fly.is-live:not(.is-ready) .fly__still {
+.fly.is-live:not(.is-ready) :is(.fly__picture, .fly__still) {
   height: 100%;
 }
 
-.fly.is-ready .fly__still {
+.fly.is-ready .fly__picture {
   display: none;
 }
 
@@ -281,21 +306,25 @@
   overscroll-behavior: auto;
 }
 
-.fly.is-ready .fly__skip {
-  display: flex;
-  position: absolute;
-  z-index: 3;
-  right: var(--fly-gutter);
-  bottom: 3.2rem;
-  background: var(--bg-primary);
+.fly__step h3:focus-visible {
+  outline: 2px solid var(--primary-main);
+  outline-offset: 2px;
 }
 
-.fly.is-ready .fly__skip:hover {
-  background: var(--bg-secondary);
-}
+@media (min-width: 1280px) {
+  .fly__actions > [data-fly-directions] {
+    width: 100%;
+  }
 
-.fly__skip svg {
-  rotate: 90deg;
+  .fly.is-live:not(.is-still-capture) .fly__steps,
+  .fly.is-panel-in .fly__panel {
+    bottom: var(--fly-gutter);
+  }
+
+  .fly.is-panel-in .fly__panel {
+    top: auto;
+    max-height: calc(100% - 12rem - var(--fly-gutter));
+  }
 }
 
 .fly.is-final .fly__view {
@@ -447,9 +476,138 @@
 
 .fly.is-still-capture .fly__view::after,
 .fly.is-still-capture .fly__steps,
-.fly.is-still-capture .fly__after,
-.fly.is-still-capture .fly__skip {
+.fly.is-still-capture .fly__after {
   display: none;
+}
+
+@media (width < 1280px) {
+  .contacts-route:not(.is-still-capture) .fly__track {
+    margin-inline: var(--fly-gutter);
+  }
+
+  .contacts-route:not(.is-still-capture) .fly__stage {
+    --fly-inset: 2.4rem;
+    overflow: hidden;
+    border-radius: 1.6rem;
+  }
+
+  .fly:not(.is-live) .fly__steps {
+    padding: var(--fly-inset);
+  }
+
+  .fly.is-live:not(.is-still-capture) .fly__guide {
+    position: absolute;
+    z-index: 3;
+    inset-inline: var(--fly-inset);
+    bottom: var(--fly-inset);
+    display: grid;
+    gap: 0.8rem;
+    pointer-events: none;
+  }
+
+  .fly.is-live:not(.is-still-capture) .fly__steps {
+    position: static;
+    width: min(72rem, 100%);
+  }
+
+  .fly.is-live:not(.is-still-capture) .fly__step {
+    padding: 2.4rem;
+  }
+
+  .fly.is-ready:not(.is-still-capture) .fly__controls:has(> .fly__back:not([hidden])) {
+    display: block;
+  }
+
+  .fly__controls > .fly__back {
+    pointer-events: auto;
+  }
+
+  .fly__panel {
+    margin-top: 2.4rem;
+    padding: 2.4rem;
+  }
+}
+
+@media (1024px < width < 1280px) {
+  .fly.is-live:not(.is-still-capture) .fly__guide:has(.fly__controls > .fly__back:not([hidden])) {
+    grid-template-columns: minmax(0, 72rem) max-content;
+    justify-content: space-between;
+    align-items: end;
+    column-gap: 1.6rem;
+  }
+
+  .fly__walk {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.4rem;
+    margin-bottom: 3.2rem;
+  }
+
+  .fly__walk li {
+    grid-template-columns: 2.4rem max-content minmax(0, 1fr);
+  }
+
+  .fly__walk li + li {
+    padding-inline-start: 2.4rem;
+    border-top: 0;
+    border-inline-start: 1px solid var(--color-stroke);
+  }
+
+  .fly__parking {
+    margin-bottom: 1.6rem;
+  }
+
+  .fly__actions {
+    margin-top: 2.4rem;
+  }
+}
+
+@media (600px < width <= 1024px) {
+  .fly.is-live:not(.is-still-capture) .fly__steps {
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .contacts-route:not(.is-still-capture) .fly__stage {
+    --fly-inset: 1.6rem;
+  }
+
+  .fly.is-live:not(.is-still-capture) .fly__track {
+    height: 320svh;
+  }
+
+  .fly.is-live:not(.is-still-capture) .fly__step,
+  .fly__panel {
+    padding: 1.6rem;
+  }
+
+  .fly__controls > .fly__back,
+  .fly__actions > :is(a, button) {
+    width: 100%;
+  }
+
+  .fly:not(.is-live) .fly__steps {
+    gap: 2.4rem;
+  }
+
+  .fly__walk li {
+    grid-template-columns: 2.4rem 5.2rem minmax(0, 1fr);
+  }
+
+  .fly:not(.is-still-capture) .fly__labels .fl--end {
+    display: grid;
+    justify-items: center;
+    gap: 0.4rem;
+  }
+
+  .fly:not(.is-still-capture) .fl--end .fl__plate {
+    grid-row: 1;
+  }
+
+  .fly:not(.is-still-capture) .fl--end .fl__plate :is(img, svg, .fl__arrival-separator) {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

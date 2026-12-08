@@ -15,121 +15,6 @@
   background-color: var(--bg-secondary);
 }
 
-.contacts-channels__card--blue {
-  --card-accent-a: var(--ml-logo-blue);
-  --card-accent-b: var(--ml-logo-violet);
-}
-
-.contacts-channels__card--violet {
-  --card-accent-a: var(--ml-logo-violet);
-  --card-accent-b: var(--ml-logo-pink);
-}
-
-.contacts-channels__card--pink {
-  --card-accent-a: var(--ml-logo-pink);
-  --card-accent-b: var(--ml-logo-coral);
-}
-
-.contacts-channels__card--orange {
-  --card-accent-a: var(--ml-logo-orange);
-  --card-accent-b: var(--ml-logo-yellow);
-  --card-gradient-start: 68%;
-}
-
-@media screen and (min-width: 1280px) and (hover: hover) and (pointer: fine) {
-  html:not(._dark-theme) [data-cards-glow] .contacts-channels__card {
-    --card-outline-offset: 0.8rem;
-    --card-halo-radius: 30rem;
-    --card-mask-solid: linear-gradient(currentColor 0 0);
-    position: relative;
-    isolation: isolate;
-  }
-
-  html:not(._dark-theme) [data-cards-glow] .contacts-channels__card::after {
-    content: "";
-    position: absolute;
-    z-index: 1;
-    inset: calc(-1 * var(--card-outline-offset));
-    padding: 1px;
-    border-radius: 2.4rem;
-    background: linear-gradient(
-      135deg, var(--card-accent-a) var(--card-gradient-start, 0%), var(--card-accent-b)
-    );
-    mask: var(--card-outline-light, var(--card-mask-solid)), var(--card-mask-solid), var(--card-mask-solid) content-box;
-    mask-composite: intersect, exclude;
-    pointer-events: none;
-    opacity: 0;
-  }
-
-  html:not(._dark-theme) [data-cards-glow] .contacts-channels__card:focus-within:has(:focus-visible)::after {
-    --card-outline-light: var(--card-mask-solid);
-    opacity: 1;
-  }
-}
-
-@media screen and (min-width: 1280px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  html:not(._dark-theme) [data-cards-glow] .contacts-channels__card::before {
-    --halo-inset-left: max(calc(-1 * var(--card-halo-radius)), var(--card-halo-left, 0px));
-    --halo-inset-right: max(calc(-1 * var(--card-halo-radius)), var(--card-halo-right, 0px));
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset-block: calc(-1 * var(--card-halo-radius));
-    /* Ореол выходит за края карточки до границ окна. */
-    inset-inline: var(--halo-inset-left) var(--halo-inset-right);
-    background-image: radial-gradient(
-      circle var(--card-halo-radius),
-      color-mix(in srgb, var(--card-accent-a) 11%, transparent),
-      transparent
-    );
-    background-size: calc(2 * var(--card-halo-radius)) calc(2 * var(--card-halo-radius));
-    background-repeat: no-repeat;
-    background-position: calc(var(--card-glow-x, 0px) - var(--halo-inset-left) - var(--card-halo-radius)) var(--card-glow-y, 0px);
-    pointer-events: none;
-    opacity: 0;
-  }
-
-  html:not(._dark-theme) [data-cards-glow] .contacts-channels__card::after {
-    --card-outline-light: radial-gradient(
-      circle var(--card-halo-radius) at calc(var(--card-glow-x, 50%) + var(--card-outline-offset))
-      calc(var(--card-glow-y, 50%) + var(--card-outline-offset)),
-      currentColor, color-mix(in srgb, currentColor 50%, transparent)
-    );
-  }
-
-  html:not(._dark-theme) [data-cards-glow] .contacts-channels__card::before,
-  html:not(._dark-theme) [data-cards-glow] .contacts-channels__card::after {
-    transition: opacity 0.3s ease-out;
-  }
-
-  html:not(._dark-theme) [data-cards-glow] .contacts-channels__card[data-card-glow-active]::after,
-  html:not(._dark-theme) [data-cards-glow] .contacts-channels__card[data-card-glow-active]:not(:has(:focus-visible))::before {
-    opacity: 1;
-  }
-
-  html:not(._dark-theme) [data-cards-glow] .contacts-channels__card:has(:focus-visible)::before {
-    transition: none;
-  }
-
-  html:not(._dark-theme) [data-cards-glow] .contacts-channels__card :is(.section-title, .contacts-channels__description, .contacts-channels__note) {
-    transition: color 0.3s ease-out;
-  }
-
-  html:not(._dark-theme) [data-cards-glow] .contacts-channels__card[data-card-glow-active] :is(.section-title, .contacts-channels__description, .contacts-channels__note) {
-    color: var(--text-secondary);
-  }
-}
-
-@media screen and (min-width: 1280px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
-  html:not(._dark-theme) [data-cards-glow] .contacts-channels__card:hover::after {
-    opacity: 1;
-  }
-
-  html:not(._dark-theme) [data-cards-glow] .contacts-channels__card:hover :is(.section-title, .contacts-channels__description, .contacts-channels__note) {
-    color: var(--text-secondary);
-  }
-}
-
 .contacts-channels__list,
 .contacts-channels__hours {
   margin-top: 3.2rem;
@@ -193,7 +78,7 @@
 
 .contacts-channels__row:not([aria-disabled="true"]):is(:hover, :focus-visible) .contacts-channels__label,
 .contacts-channels__note a:not([aria-disabled="true"]):is(:hover, :focus-visible) {
-  color: var(--primary-main);
+  color: var(--contacts-accent-text);
 }
 
 .contacts-channels__row:not([aria-disabled="true"]):is(:hover, :focus-visible) .contacts-channels__arrow {
@@ -239,7 +124,7 @@
   background-color: var(--contacts-green);
 }
 
-@media (max-width: 1440px) {
+@media (1220px < width <= 1440px) {
   .contacts-channels__row--phone {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -263,6 +148,30 @@
     align-self: end;
     justify-self: end;
     margin: 0 0 0.3rem;
+  }
+}
+
+/* Точки переключения сетки новостей на главной. */
+@media (max-width: 1220px) {
+  .contacts-channels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .contacts-channels {
+    --contacts-card-gap: 1.6rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contacts-channels__card {
+    min-height: 0;
+    padding: 1.6rem;
+  }
+
+  .contacts-channels__list,
+  .contacts-channels__hours {
+    margin-top: 1.6rem;
   }
 }
 

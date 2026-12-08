@@ -9,18 +9,25 @@
 
   const section = root.closest('.contacts-route');
   const stage = root.querySelector('.fly__stage');
+  const darkStill = stage.querySelector('[data-fly-still-dark]');
   const view = root.querySelector('.fly__view');
   const canvas = root.querySelector('.fly__canvas');
   const labelsEl = root.querySelector('.fly__labels');
-  const steps = [...root.querySelectorAll('.fly__step')];
+  const guide = root.querySelector('.fly__guide');
+  const controls = guide.querySelector('.fly__controls');
+  const steps = [...guide.querySelectorAll('.fly__step')];
+  const arrivalTitle = steps.at(-1).querySelector('h3');
   const after = section.querySelector('.fly__after');
   const panel = after.querySelector('.fly__panel');
   const backBtn = panel.querySelector('.fly__back');
+  const panelActions = backBtn.parentElement;
+  const header = document.querySelector('.header');
   const directions = panel.querySelector('[data-fly-directions]');
-  const skip = section.querySelector('.fly__skip');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const coarse = matchMedia('(pointer: coarse)').matches;
   const wide = matchMedia('(min-width: 1280px)');
+  const narrow = matchMedia('(max-width: 1024px)');
+  const phone = matchMedia('(max-width: 600px)');
   const panelIn = () => section.classList.contains('is-panel-in');
   const qs = new URLSearchParams(location.search);
   const progressParam = parseFloat(qs.get('flyp'));
@@ -34,6 +41,19 @@
   }
 
   let T, D, flight, loading = false, unavailable = false;
+  let darkTheme;
+  function syncTheme() {
+    const dark = document.documentElement.classList.contains('_dark-theme');
+    if (dark === darkTheme) return;
+    darkTheme = dark;
+    if (darkStill) darkStill.media = dark ? 'all' : 'not all';
+    flight?.updatePalette();
+  }
+  new MutationObserver(syncTheme).observe(document.documentElement, {
+    attributes: true, attributeFilter: ['class'],
+  });
+  syncTheme();
+
   function writeWalkingTimes() {
     const times = { metro: D.walkMinutes, mall: D.walking.mall.minutes, parking: D.walking.parking.minutes };
     const plural = new Intl.PluralRules('ru');
@@ -47,11 +67,21 @@
     });
   }
 
+  const compactLayout = () => !wide.matches && !capture;
   function placePanel() {
-    const inStage = wide.matches && !capture && section.classList.contains('is-live');
+    const live = section.classList.contains('is-live');
+    const inStage = wide.matches && !capture && live;
     const parent = inStage ? stage : after;
     if (panel.parentElement !== parent) parent.appendChild(panel);
     section.classList.toggle('is-panel-in', inStage);
+    const inControls = compactLayout() && live;
+    const backParent = inControls ? controls : panelActions;
+    if (backBtn.parentElement !== backParent) {
+      if (inControls) controls.prepend(backBtn);
+      else panelActions.appendChild(backBtn);
+      backBtn.classList.toggle('button-sm', inControls);
+      backBtn.classList.toggle('button-md', !inControls);
+    }
   }
 
   // Внутри трека fixed держит панель на одном пикселе при масштабе 125 %.
@@ -138,10 +168,14 @@
   syncMode();
 
   function build(context) {
-    const palette = getComputedStyle(document.documentElement);
-    const color = (name) => palette.getPropertyValue('--map-' + name).trim();
+    const colors = new Map();
+    function color(name) {
+      const value = new T.Color();
+      colors.set(name, value);
+      return value;
+    }
     const C = {
-      bg: color('bg'), ground: color('bg'), parking: color('parking'), park: color('park'), water: color('water'),
+      bg: color('bg'), parking: color('parking'), park: color('park'), water: color('water'),
       fountainWater: color('fountain-water'), fountainJet: color('fountain-jet'),
       path: color('road-path'), minor: color('road-minor'), street: color('road-street'), major: color('road-major'),
       bld: color('bld'), bldEdge: color('bld-edge'), glass: color('glass'), glassEdge: color('glass-edge'),
@@ -149,6 +183,19 @@
       route: color('route'), routeCase: color('route-case'), packet: color('packet'),
       beam: color('beam'), beamGlow: color('beam-glow'),
     };
+    function readPalette() {
+      const palette = getComputedStyle(document.documentElement);
+      for (const [name, value] of colors) value.set(palette.getPropertyValue('--map-' + name).trim());
+    }
+    readPalette();
+
+    // У материалов и шейдеров общие объекты цвета, чтобы не пересобирать сцену при смене темы.
+    function mapMaterial(Material, color, options) {
+      const material = new Material(options);
+      material.color = color;
+      return material;
+    }
+
     const renderer = new T.WebGLRenderer({ canvas, context });
 
     renderer.outputColorSpace = T.SRGBColorSpace;
@@ -157,14 +204,17 @@
     renderer.shadowMap.autoUpdate = false;
     renderer.setClearColor(C.bg, 1);
     const scene = new T.Scene();
-    scene.background = new T.Color(C.bg);
+    scene.background = C.bg;
     scene.fog = new T.Fog(C.bg, 1000, 3000);
+    scene.fog.color = C.bg;
     const camera = new T.PerspectiveCamera(28, 16 / 9, 10, 8000);
 
     // Свет и тени неподвижны, дома сразу имеют полную высоту.
     const [x0, y0, x1, y1] = D.box, cx = (x0 + x1) / 2, cz = (y0 + y1) / 2;
-    scene.add(new T.HemisphereLight(C.major, C.bldEdge, 1.5));
-    const sun = new T.DirectionalLight(C.major, 1.2);
+    const sky = new T.HemisphereLight(0xffffff, C.bldEdge, 1.5);
+    sky.groundColor = C.bldEdge;
+    scene.add(sky);
+    const sun = new T.DirectionalLight(0xffffff, 1.2);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     const sc = sun.shadow.camera; sc.left = -1150; sc.right = 1150; sc.top = 1150; sc.bottom = -1150; sc.near = 10; sc.far = 4200;
@@ -174,10 +224,10 @@
     scene.add(sun, sun.target);
 
     // ---------- Земля: плоские фигуры по слоям (рисуются первыми, глубину не пишут — дома всегда поверх) ----------
-    const flatMat = (color, order) => { const m = new T.MeshLambertMaterial({ color, depthWrite: false, depthTest: false }); return [m, order]; };
+    const flatMat = (color, order) => [mapMaterial(T.MeshLambertMaterial, color, { depthWrite: false, depthTest: false }), order];
     const addFlat = (geo, [mat, order]) => { const m = new T.Mesh(geo, mat); m.renderOrder = order; m.receiveShadow = true; scene.add(m); return m; };
     const plane = new T.PlaneGeometry(16000, 16000); plane.rotateX(-Math.PI / 2); plane.translate(cx, 0, cz);
-    addFlat(plane, flatMat(C.ground, -20));
+    addFlat(plane, flatMat(C.bg, -20));
     const fill = (list) => {
       const geos = list.filter((f) => f.length >= 6).map((f) => { const sh = new T.Shape(); for (let i = 0; i < f.length; i += 2) (i ? sh.lineTo : sh.moveTo).call(sh, f[i], -f[i + 1]); const g = new T.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); g.deleteAttribute('uv'); return g; });
       return geos.length ? T.mergeGeometries(geos, false) : null;
@@ -261,14 +311,14 @@
 
     const facadeStyles = { windows: 0, office: 1, strips: 2, curtain: 3 };
     function facadeMaterial(building, wallColor, edgeColor, flatShading = false) {
-      const material = new T.MeshLambertMaterial({ color: wallColor, flatShading });
+      const material = mapMaterial(T.MeshLambertMaterial, wallColor, { flatShading });
       material.onBeforeCompile = (shader) => {
         Object.assign(shader.uniforms, {
           uStory: { value: building.h / building.levels },
           uFacadeStyle: { value: facadeStyles[building.facade] },
-          uGlass: { value: new T.Color(C.glass) },
-          uGlassEdge: { value: new T.Color(C.glassEdge) },
-          uFacadeEdge: { value: new T.Color(edgeColor) },
+          uGlass: { value: C.glass },
+          uGlassEdge: { value: C.glassEdge },
+          uFacadeEdge: { value: edgeColor },
         });
         shader.vertexShader = 'attribute vec4 aFacade;\nvarying vec4 vFacade;\n' + shader.vertexShader.replace(
           '#include <begin_vertex>', '#include <begin_vertex>\nvFacade = aFacade;'
@@ -348,9 +398,9 @@
     }
     const officeTop = tower.h;
     const groups = new Map();
-    const ordinary = new T.MeshLambertMaterial({ color: C.bld });
-    const ordinaryEdge = new T.LineBasicMaterial({ color: C.bldEdge, transparent: true, opacity: 0.75 });
-    const officeEdge = new T.LineBasicMaterial({ color: C.officeEdge, transparent: true, opacity: 0.9 });
+    const ordinary = mapMaterial(T.MeshLambertMaterial, C.bld);
+    const ordinaryEdge = mapMaterial(T.LineBasicMaterial, C.bldEdge, { transparent: true, opacity: 0.75 });
+    const officeEdge = mapMaterial(T.LineBasicMaterial, C.officeEdge, { transparent: true, opacity: 0.9 });
     function addVolume(geo, material, edges, passage = false) {
       const mesh = new T.Mesh(geo, material);
       mesh.castShadow = true;
@@ -417,7 +467,7 @@
     }
     dia.setAttribute('aFacade', new T.BufferAttribute(diamondUV, 4));
     addVolume(dia, facadeMaterial({ ...L, facade: 'curtain' }, C.glass, C.glassEdge, true), {
-      geometry: new T.EdgesGeometry(dia, 1), material: new T.LineBasicMaterial({ color: C.glassEdge }),
+      geometry: new T.EdgesGeometry(dia, 1), material: mapMaterial(T.LineBasicMaterial, C.glassEdge),
     });
 
     // Условная чаша со струями отмечает фонтан на площади.
@@ -433,7 +483,7 @@
     };
     const basin = extrude(circle(radius), [circle(radius - rim)], 0.6);
     scene.add(new T.Mesh(basin, ordinary), new T.LineSegments(new T.EdgesGeometry(basin, 28), ordinaryEdge));
-    const pool = new T.Mesh(fill([circle(radius - rim + 0.05)]), new T.MeshBasicMaterial({ color: C.fountainWater }));
+    const pool = new T.Mesh(fill([circle(radius - rim + 0.05)]), mapMaterial(T.MeshBasicMaterial, C.fountainWater));
     pool.position.y = waterY;
     scene.add(pool);
 
@@ -458,7 +508,7 @@
         from = to;
       }
     }
-    scene.add(new T.Mesh(T.mergeGeometries(jets, false), new T.MeshLambertMaterial({ color: C.fountainJet })));
+    scene.add(new T.Mesh(T.mergeGeometries(jets, false), mapMaterial(T.MeshLambertMaterial, C.fountainJet)));
 
     // Дверь закреплена на ближайшем ребре нижнего контура к точке входа из OSM.
     const footprint = D.bld.find(b => b.osmId === D.office.osmId).p;
@@ -477,8 +527,8 @@
     }
     if (wall) {
       const { cx, cz, tx, tz } = wall;
-      const door = new T.Mesh(new T.PlaneGeometry(2, 2.5), new T.MeshBasicMaterial({
-        color: C.route, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2,
+      const door = new T.Mesh(new T.PlaneGeometry(2, 2.5), mapMaterial(T.MeshBasicMaterial, C.route, {
+        side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2,
       }));
       door.rotation.y = Math.atan2(-tz, tx);
       door.position.set(cx, 1.25, cz);
@@ -495,9 +545,17 @@
       const n = Math.min(400, Math.round(ar / 260));
       for (let i = 0; i < n; i++) { const x = ax + rnd() * (bx - ax), y = ay + rnd() * (by - ay); if (inPoly(x, y, f)) treesAt.push([x, y, 2.6 + rnd() * 2.2, rnd()]); }
     });
-    const trees = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshLambertMaterial({ color: C.major, flatShading: true }), treesAt.length);
-    const m4 = new T.Matrix4(), col = new T.Color(), c1 = new T.Color(C.tree), c2 = new T.Color(C.tree2);
-    treesAt.forEach(([x, y, r, t], i) => { m4.makeScale(r, r * 1.15, r).setPosition(x, r * 1.1, y); trees.setMatrixAt(i, m4); trees.setColorAt(i, col.copy(c1).lerp(c2, t)); });
+    const trees = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshLambertMaterial({ flatShading: true }), treesAt.length);
+    const m4 = new T.Matrix4(), treeColor = new T.Color();
+    treesAt.forEach(([x, y, r], i) => {
+      m4.makeScale(r, r * 1.15, r).setPosition(x, r * 1.1, y);
+      trees.setMatrixAt(i, m4);
+    });
+    function updateTreeColors() {
+      treesAt.forEach(([, , , t], i) => trees.setColorAt(i, treeColor.copy(C.tree).lerp(C.tree2, t)));
+      if (trees.instanceColor) trees.instanceColor.needsUpdate = true;
+    }
+    updateTreeColors();
     trees.castShadow = true; trees.receiveShadow = true; scene.add(trees);
     renderer.shadowMap.needsUpdate = true;   // сцена неподвижна — тени считаются один раз
 
@@ -527,9 +585,9 @@
     const uRoute = { uDraw: { value: RLEN + 20 }, uTime: { value: 0 }, uMoving: { value: 0 } };
     const routeGeo = (w, y) => { const pos = [], al = []; ribbon(RP.flat(), w, y, pos, al); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('aAlong', new T.Float32BufferAttribute(al, 1)); return g; };
     const routeMat = (color, test, opacity, packets, passOnly) => {
-      const m = new T.MeshBasicMaterial({ color, depthTest: test, depthWrite: false, transparent: true, opacity, side: T.DoubleSide, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+      const m = mapMaterial(T.MeshBasicMaterial, color, { depthTest: test, depthWrite: false, transparent: true, opacity, side: T.DoubleSide, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
       m.onBeforeCompile = (sh) => {
-        Object.assign(sh.uniforms, uRoute, { uPacket: { value: new T.Color(C.packet) }, uPk: { value: packets ? 1 : 0 }, uPo: { value: passOnly ? 1 : 0 }, uPass: { value: [0, 1, 2, 3].map((k) => new T.Vector2(...(passRuns[k] || [-1, -1]))) } });
+        Object.assign(sh.uniforms, uRoute, { uPacket: { value: C.packet }, uPk: { value: packets ? 1 : 0 }, uPo: { value: passOnly ? 1 : 0 }, uPass: { value: [0, 1, 2, 3].map((k) => new T.Vector2(...(passRuns[k] || [-1, -1]))) } });
         sh.vertexShader = 'attribute float aAlong;\nvarying float vAlong;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvAlong = aAlong;');
         sh.fragmentShader = 'uniform float uDraw, uTime, uMoving, uPk, uPo;\nuniform vec2 uPass[4];\nuniform vec3 uPacket;\nvarying float vAlong;\n' + sh.fragmentShader.replace('#include <color_fragment>',
           `#include <color_fragment>
@@ -553,27 +611,28 @@
     const BEAM_H = 110;
     const beam = (radius, color, a0, segs) => {
       const g = new T.CylinderGeometry(radius, radius, BEAM_H, segs, 8, true);
-      const pos = g.attributes.position, colA = new Float32Array(pos.count * 4), cc = new T.Color(color);
-      for (let i = 0; i < pos.count; i++) { const t = (pos.getY(i) + BEAM_H / 2) / BEAM_H, a = a0 * Math.pow(1 - t, 1.6); colA.set([cc.r, cc.g, cc.b, a], i * 4); }
+      const pos = g.attributes.position, colA = new Float32Array(pos.count * 4);
+      for (let i = 0; i < pos.count; i++) { const t = (pos.getY(i) + BEAM_H / 2) / BEAM_H, a = a0 * Math.pow(1 - t, 1.6); colA.set([1, 1, 1, a], i * 4); }
       g.setAttribute('color', new T.BufferAttribute(colA, 4));
       g.translate(towerCenter[0], officeTop + BEAM_H / 2, towerCenter[1]);
-      const m = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide, fog: false }));
+      const m = new T.Mesh(g, mapMaterial(T.MeshBasicMaterial, color, { vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide, fog: false }));
       m.renderOrder = 12; scene.add(m); return m;
     };
     beam(9, C.beamGlow, 0.32, 4).rotation.y = 0; beam(3.2, C.beam, 0.95, 4);
 
     const W2 = lineAt(RP0, RACC0, 0.55 * RACC0[RACC0.length - 1]);
     // t — цель камеры; az и el — азимут и угол подъёма; d — расстояние.
-    // sx/sy сдвигают кадр, sxP/syP оставляют место под правую панель.
+    // azN и dN задают ракурс до 1024 px, sxP и syP оставляют место под правую панель.
     const STOPS = [
-      { t: [-100, 0, -155], az: -28, el: 48, d: 1460, sx: 0, sy: 0.05, sxP: -0.13, syP: 0.03 },
-      { t: [RP[0][0], 0, RP[0][1]], az: -24, el: 46, d: 650, sx: 0, sy: 0.05, sxP: -0.17, syP: 0.04 },
-      { t: [W2[0], 0, W2[1]], az: 5, el: 56, d: 1190, sx: 0.08, sy: 0.12, sxP: -0.06, syP: 0.12 },
+      { t: [-100, 0, -155], az: -28, azN: 0, el: 48, d: 1460, sx: 0, sy: 0.05, sxP: -0.13, syP: 0.03 },
+      { t: [RP[0][0], 0, RP[0][1]], az: -24, azN: -14, el: 46, d: 650, sx: 0, sy: 0.05, sxP: -0.17, syP: 0.04 },
+      { t: [W2[0], 0, W2[1]], az: 5, el: 56, d: 1190, dN: 1260, sx: 0.08, sy: 0.12, sxP: -0.06, syP: 0.12 },
       STOP_END,
     ];
     // азимуты без скачка через 360°
     const unwrap = (list) => { for (let i = 1; i < list.length; i++) { while (list[i] - list[i - 1] > 180) list[i] -= 360; while (list[i] - list[i - 1] < -180) list[i] += 360; } return list; };
     const AZ_W = unwrap(STOPS.map((s) => s.az));
+    const AZ_N = unwrap(STOPS.map((s) => s.azN ?? s.az));
     // последний отрезок кончается на SPAN хода; остаток (0,1) — камера стоит у дома, потом блок отпускается
     const LEGS = [11, 11, 8], SUM = LEGS.reduce((a, b) => a + b, 0), SPAN = 0.9;
     const WALK_MID = 0.55, OUT_E = 0.85;
@@ -586,11 +645,12 @@
     const cr = (p0, p1, p2, p3, t) => { const t2 = t * t, t3 = t2 * t; return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3); };
     const KEYS = (s, az, d) => [s.t[0], s.t[1], s.t[2], az, s.el, Math.log(d), s.sx, s.sy];
     const KS_W = STOPS.map((s, i) => KEYS(s, AZ_W[i], s.d));
+    const KS_N = STOPS.map((s, i) => KEYS({ ...s, sx: 0 }, AZ_N[i], s.dN ?? s.d));
     const KS_P = STOPS.map((s, i) => KEYS({ ...s, sx: s.sxP != null ? s.sxP : s.sx, sy: s.syP != null ? s.syP : s.sy }, AZ_W[i], s.dP || s.d));
     const cam = { tx: 0, ty: 0, tz: 0, az: 0, el: 0, d: 0, sx: 0, sy: 0, walk: 0, walkOn: false };
     function camAt(p) {
       const { leg, f, e } = flight(p);
-      const KS = panelIn() ? KS_P : KS_W;
+      const KS = narrow.matches && !capture ? KS_N : panelIn() ? KS_P : KS_W;
       const i0 = Math.max(0, leg - 1), i1 = leg, i2 = leg + 1, i3 = Math.min(KS.length - 1, leg + 2);
       const v = KS[i1].map((_, k) => cr(KS[i0][k], KS[i1][k], KS[i2][k], KS[i3][k], e));
       [cam.tx, cam.ty, cam.tz, cam.az, cam.el] = v; cam.d = Math.exp(v[5]); cam.sx = v[6]; cam.sy = v[7];
@@ -621,7 +681,7 @@
     const pin = '<span class="fl__hop"><span class="fl__pin">' + logo + '</span></span>';
     const wordmark = '<svg aria-hidden="true" viewBox="0 0 148 20"><use href="img/sprite/logo.svg#text"></use></svg>';
     const walkerEl = mk('fl--walker fl--marker', pin);
-    const endEl = mk('fl--end fl--marker', pin + '<span class="fl__plate fl__plate--brand">' + logo + wordmark + ' · 2&nbsp;этаж, пом.&nbsp;252</span>');
+    const endEl = mk('fl--end fl--marker', pin + '<span class="fl__plate fl__plate--brand">' + logo + wordmark + '<span><span class="fl__arrival-separator">· </span>2&nbsp;этаж, пом.&nbsp;252</span></span>');
     if (!D.entrance.confirmed) endEl.dataset.todo = 'office-entrance';
     const walkerHop = walkerEl.firstElementChild, endHop = endEl.firstElementChild;
     const markerHeight = 24;
@@ -670,10 +730,12 @@
       { el: metroEl, at: () => [metroX, 0, metroZ], metro: true },
       { el: mk('fl--place', '<span class="fl__plate fl__plate--brand">' + logo + 'Медиа Лайн</span>'),
         at: () => [towerCenter[0], officeTop + 40, towerCenter[1]], when: () => cam.walk < 0.9999 },
-      { el: mk('fl--place', '<span class="fl__plate">ТРЦ Dana Mall</span>'), at: () => [D.mall.c[0], D.mall.h, D.mall.c[1]],
+      { key: 'mall', el: mk('fl--place', '<span class="fl__plate">ТРЦ Dana Mall</span>'), at: () => [D.mall.c[0], D.mall.h, D.mall.c[1]],
         nearer: () => [D.mall.nearRoof[0], D.mall.h, D.mall.nearRoof[1]] },
       { el: mk('fl--place', '<span class="fl__plate">Национальная библиотека</span>'), at: () => [lc[0], L.h, lc[1]] },
     ];
+    const mallLabel = LB.find(label => label.key === 'mall');
+    const nearMallLabels = [...LB.slice(0, 2), mallLabel, ...LB.slice(2).filter(label => label !== mallLabel)];
     const measure = () => {
       rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
       walkerHeight = walkerHop.offsetHeight || 1;
@@ -686,7 +748,7 @@
     };
     const overRect = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
     let keepOut = [];
-    let leftEdge = 0, rightEdge = 0;
+    let leftEdge = 0, rightEdge = 0, topEdge = 0, guideTop = 0, cameraLift = 0;
     function measureLayout() {
       const s = stage.getBoundingClientRect();
       const bounds = (el) => {
@@ -694,7 +756,16 @@
         return [r.left - s.left, r.top - s.top, r.right - s.left, r.bottom - s.top];
       };
       keepOut = capture || active < 0 ? [] : [bounds(steps[active])];
-      if (!capture) keepOut.push(bounds(skip));
+      topEdge = (capture ? 1 : 10) * rem;
+      cameraLift = 0;
+      if (compactLayout()) {
+        const guideBox = bounds(guide);
+        guideTop = guideBox[1];
+        topEdge = (header?.offsetHeight ?? 0) + 1.2 * rem;
+        keepOut = [guideBox];
+        // Цель камеры находится посередине свободной области над подписью.
+        cameraLift = Math.max(0, (stageH - topEdge - guideTop + 1.4 * rem) / (2 * stageH));
+      }
       leftEdge = rem;
       rightEdge = panelIn() ? panel.offsetLeft - rem : stageW - rem;
     }
@@ -702,18 +773,21 @@
     function placeLabels(dt, scrollActivity) {
       const taken = [...keepOut];
       const padding = 0.6 * rem;
-      const topEdge = (capture ? 1 : 10) * rem;
       const box = (x, y, w, h) => [x - padding, y - padding, x + w + padding, y + h + padding];
       const within = b => b[0] >= leftEdge && b[2] <= rightEdge && b[1] >= topEdge && b[3] <= stageH - rem;
       const fits = b => within(b) && !taken.some(area => overRect(b, area));
-      for (const label of LB) {
+      const compact = compactLayout();
+      const showMall = !capture && (active === 1 || active === 2);
+      for (const label of compact && showMall ? nearMallLabels : LB) {
         const { el, w, h, pinWidth } = label;
         label.pt = label.at(dt, scrollActivity);
         let [px, py, depth] = toScreen(...label.pt);
-        if (label.nearer && !fits(box(px - w / 2, py - h, w, h))) {
+        const keepMall = showMall && label === mallLabel;
+        if (label.nearer && (compact && keepMall ? (px < leftEdge || px > rightEdge) : !fits(box(px - w / 2, py - h, w, h)))) {
           [px, py, depth] = toScreen(...label.nearer());
         }
-        let x = px - (pinWidth || w) / 2;
+        const centered = phone.matches && !capture && el === endEl;
+        let x = px - (centered ? w : pinWidth || w) / 2;
         let y = py - h;
         let rect;
         let inBounds;
@@ -734,6 +808,20 @@
           if (!label.pin && px >= leftEdge && px <= rightEdge) {
             x = Math.max(leftEdge + padding, Math.min(rightEdge - w - padding, x));
           }
+          if (keepMall) {
+            const inset = padding + 1;
+            x = Math.max(leftEdge + inset, Math.min(rightEdge - w - inset, x));
+            const bottomEdge = compact ? guideTop : stageH - rem;
+            y = Math.max(topEdge + inset, Math.min(bottomEdge - h - inset, y));
+            // Если рядом указатель, ищем ближайшее место чуть выше или ниже его границы.
+            if (!fits(box(x, y, w, h))) {
+              const alternatives = taken
+                .filter(area => x - padding < area[2] && x + w + padding > area[0])
+                .flatMap(area => [area[1] - h - inset, area[3] + inset]);
+              alternatives.sort((a, b) => Math.abs(a - y) - Math.abs(b - y));
+              y = alternatives.find(next => fits(box(x, next, w, h))) ?? y;
+            }
+          }
           rect = box(x, y, w, h);
           inBounds = fits(rect);
         }
@@ -752,6 +840,7 @@
     const overEl = document.createElement('canvas');
     overEl.className = 'fly__over'; overEl.setAttribute('aria-hidden', 'true'); labelsEl.appendChild(overEl);
     let over = null, occlude = () => {}, warmOverlay = async () => {};
+    const washColor = C.bg.clone().convertLinearToSRGB();
     try { over = new T.WebGLRenderer({ canvas: overEl, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { overEl.remove(); }
     if (over) {
       const OCC = 1;   // слой сцены второго холста: дома, рёбра, библиотека, деревья и свет; подложка — только в нём
@@ -772,7 +861,7 @@
       const uWash = {
         uSize: { value: new T.Vector2(1, 1) },
         uOrigin: { value: new T.Vector2(0, 0) },
-        uWashColor: { value: new T.Color(C.bg).convertLinearToSRGB() },
+        uWashColor: { value: washColor },
         uMode: { value: capture ? 0 : 1 },
       };
       // Константы three.js: Custom, DstAlpha, OneMinusSrcAlpha, Zero, One.
@@ -887,7 +976,7 @@
       camera.aspect = aspect;
       camera.near = Math.max(5, d * 0.02);
       camera.far = d * 4 + 2500;
-      camera.setViewOffset(stageW, stageH, -cam.sx * stageW, cam.sy * stageH, stageW, stageH);
+      camera.setViewOffset(stageW, stageH, -cam.sx * stageW, Math.max(cam.sy, cameraLift) * stageH, stageW, stageH);
       camera.lookAt(target);
       camera.updateProjectionMatrix();
       scene.fog.near = d * 0.95;
@@ -913,11 +1002,16 @@
     // В конце полёта можно повернуть карту и вернуть ракурс маршрута.
     let drag = null;
     const endDrag = () => { drag = null; section.classList.remove('is-dragging'); };
+    function showBack(visible) {
+      if (backBtn.hidden === !visible) return;
+      backBtn.hidden = !visible;
+      if (compactLayout()) measureLayout();
+    }
     function setFinal(on) {
       if (on === isFinal) return;
       isFinal = on;
       section.classList.toggle('is-final', on);
-      if (!on) { orbit.taz = orbit.tel = 0; backBtn.hidden = true; endDrag(); }
+      if (!on) { orbit.taz = orbit.tel = 0; showBack(false); endDrag(); }
     }
     view.addEventListener('pointerdown', (event) => {
       if (!isFinal || capture || event.button !== 0) return;
@@ -931,13 +1025,14 @@
       orbit.tel = Math.min(30, Math.max(-24, orbit.tel + (event.clientY - drag.y) * 0.12));
       drag.x = event.clientX;
       drag.y = event.clientY;
-      if (Math.abs(orbit.taz) > 3 || Math.abs(orbit.tel) > 3) backBtn.hidden = false;
+      if (Math.abs(orbit.taz) > 3 || Math.abs(orbit.tel) > 3) showBack(true);
       requestFrame();
     });
     view.addEventListener('lostpointercapture', endDrag);
     backBtn.addEventListener('click', () => {
       orbit.taz = orbit.tel = 0;
-      backBtn.hidden = true;
+      if (document.activeElement === backBtn) arrivalTitle.focus({ preventScroll: true });
+      showBack(false);
       requestFrame();
     });
 
@@ -1074,6 +1169,14 @@
       },
       route: () => RP.map(([x, z]) => toScreen(x, 0, z).slice(0, 2)),
     };
-    return { setEnabled, requestFrame, fit };
+    function updatePalette() {
+      readPalette();
+      renderer.setClearColor(C.bg, 1);
+      washColor.copy(C.bg).convertLinearToSRGB();
+      updateTreeColors();
+      requestFrame();
+    }
+
+    return { setEnabled, requestFrame, fit, updatePalette };
   }
 })();

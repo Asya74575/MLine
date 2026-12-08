@@ -7,13 +7,8 @@ html:has(:focus-visible) {
 }
 
 .contacts-main {
+  --contacts-accent-text: var(--primary-main);
   --contacts-green: #2BA84A;
-  --ml-logo-blue: #5FCBF6;
-  --ml-logo-violet: #4F59A3;
-  --ml-logo-pink: #F35989;
-  --ml-logo-coral: #F2643F;
-  --ml-logo-orange: #F88B3C;
-  --ml-logo-yellow: #F8EC42;
   --ml-old-blue: #00A7EA;
   --ml-old-purple: #8122FF;
   --ml-old-pink: #DA00FD;
@@ -21,15 +16,73 @@ html:has(:focus-visible) {
   --ml-old-yellow: #FABB33;
 }
 
+._dark-theme .contacts-main {
+  --contacts-accent-text: color-mix(in srgb, var(--primary-main) 72%, var(--text-white));
+}
+
 @media (min-width: 1280px) {
   /* Межсекционный отступ как у .mb-180 на главной. */
-  html:not(._dark-theme) :is(.contacts-overview > .contacts-hero, .contacts-main > .contacts-clients) {
+  :is(.contacts-overview > .contacts-hero, .contacts-main > .contacts-clients) {
     margin-block: 0 18rem;
   }
+}
 
-  /* Слайдер примыкает к футеру. */
-  html:not(._dark-theme) .contacts-main > .slider-about {
+@media (600px < width <= 1024px), (min-width: 1280px) {
+  /* Высота слайда включает нижнее описание. */
+  .contacts-main > .slider-about {
     height: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  /* Высота кнопки отправки: иконка 2.4rem и отступы по 1.4rem. */
+  .contacts-main :is(a, button):is(.button-primary, .button-outline):not([data-visit-map-zoom]) {
+    max-width: 100%;
+    height: 5.2rem;
+    padding: 0.6rem 2.4rem;
+  }
+}
+
+.contacts-cursor {
+  display: none;
+}
+
+@media (min-width: 1280px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .contacts-cursor {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    /* Точка остаётся над лайтбоксом Vbox. */
+    z-index: 1000000;
+    pointer-events: none;
+    mix-blend-mode: difference;
+    opacity: 0;
+    transition: opacity 0.16s ease;
+  }
+
+  /* Светлый слой инвертирует цвета страницы только внутри круга. */
+  .contacts-cursor::before {
+    content: "";
+    position: absolute;
+    width: 5.4rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--text-white);
+    transform: translate(-50%, -50%) scale(0.167);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Внутри чужого iframe координаты указателя недоступны странице. */
+  body:not(:has(iframe:hover)) > .contacts-cursor.is-visible {
+    opacity: 1;
+  }
+
+  body:has(
+    :is(a:any-link, button, summary, [role="button"], [data-select-form-trigger]):hover:not(:disabled, [aria-disabled="true"]),
+    label:hover > input:is([type="checkbox"], [type="radio"], [type="file"]):enabled
+  ) > .contacts-cursor::before {
+    transform: translate(-50%, -50%) scale(1);
   }
 }
 
