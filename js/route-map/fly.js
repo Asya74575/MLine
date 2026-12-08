@@ -691,7 +691,9 @@
       const height = toScreen(x, 0, z)[1] - toScreen(x, markerHeight, z)[1];
       const naturalHeight = hop === walkerHop ? walkerHeight : endHeight;
       const scale = Math.min(1, Math.max(0.55, height / naturalHeight));
-      hop.style.transform = 'translateY(' + lift.toFixed(2) + 'px) scale(' + scale.toFixed(3) + ')';
+      // В адаптиве шаг уменьшается вместе с меткой и не превышает десктопные 3 px.
+      const hopScale = compactLayout() ? scale * Math.min(1, 10 / rem) : 1;
+      hop.style.transform = 'translateY(' + (lift * hopScale).toFixed(2) + 'px) scale(' + scale.toFixed(3) + ')';
       return [x, 0, z];
     }
     const ray = new T.Raycaster(), rayDirection = new T.Vector3();
@@ -748,7 +750,8 @@
     };
     const overRect = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
     let keepOut = [];
-    let leftEdge = 0, rightEdge = 0, topEdge = 0, guideTop = 0, cameraLift = 0;
+    let leftEdge = 0, rightEdge = 0, topEdge = 0, guideTop = 0;
+    let cameraLift = 0, targetCameraLift = 0;
     function measureLayout() {
       const s = stage.getBoundingClientRect();
       const bounds = (el) => {
@@ -757,14 +760,14 @@
       };
       keepOut = capture || active < 0 ? [] : [bounds(steps[active])];
       topEdge = (capture ? 1 : 10) * rem;
-      cameraLift = 0;
+      targetCameraLift = 0;
       if (compactLayout()) {
         const guideBox = bounds(guide);
         guideTop = guideBox[1];
         topEdge = (header?.offsetHeight ?? 0) + 1.2 * rem;
         keepOut = [guideBox];
         // Цель камеры находится посередине свободной области над подписью.
-        cameraLift = Math.max(0, (stageH - topEdge - guideTop + 1.4 * rem) / (2 * stageH));
+        targetCameraLift = Math.max(0, (stageH - topEdge - guideTop + 1.4 * rem) / (2 * stageH));
       }
       leftEdge = rem;
       rightEdge = panelIn() ? panel.offsetLeft - rem : stageW - rem;
@@ -1071,6 +1074,9 @@
       const state = camAt(shown);
       setFinal(state.final);
       setStep(state.stop);
+      // Появление кнопки меняет высоту подписи. Камера плавно смещается к новому центру.
+      cameraLift = compactLayout() && Math.abs(cameraLift - targetCameraLift) > 0.0001
+        ? damp(cameraLift, targetCameraLift, 8, dt) : targetCameraLift;
       orbit.az = damp(orbit.az, orbit.taz, 5, dt);
       orbit.el = damp(orbit.el, orbit.tel, 5, dt);
       const packets = fixedP == null && shown < SPAN;
@@ -1081,7 +1087,7 @@
       placeLabels(dt, scrollActivity);
       occlude();
       drawCount++;
-      return packets || Math.abs(shown - progress) >= 0.00005
+      return packets || Math.abs(shown - progress) >= 0.00005 || cameraLift !== targetCameraLift
         || Math.abs(orbit.az - orbit.taz) > 0.01 || Math.abs(orbit.el - orbit.tel) > 0.01;
     }
     function cancelFrame() {
@@ -1128,6 +1134,7 @@
         return;
       }
       fit();
+      cameraLift = targetCameraLift;
       shown = previousProgress = readScroll();
       lastProgressChange = -Infinity;
       walkPrev = null;
