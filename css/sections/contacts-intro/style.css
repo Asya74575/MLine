@@ -15,12 +15,21 @@
   display: none;
 }
 
-.contacts-hero:where(.contacts-hero--comparison, [data-contacts-hero="graphite"] .contacts-hero) {
+.contacts-hero--graphite,
+[data-contacts-hero="graphite"] .contacts-hero {
   --contacts-hero-bg: #212126;
 }
 
-.contacts-hero:where(.contacts-hero--comparison, [data-contacts-hero="graphite"] .contacts-hero)::before {
-  content: "";
+.contacts-hero--waves,
+:is([data-contacts-hero="graphite"], [data-contacts-hero="black-waves"]) .contacts-hero {
+  --contacts-hero-wave-content: "";
+  /* Начинаем с середины хода, чтобы движение было видно сразу. */
+  --contacts-hero-wave-animation: contacts-hero-waves 13s ease-in-out -6.5s infinite alternate;
+  overflow: clip;
+}
+
+.contacts-hero::before {
+  content: var(--contacts-hero-wave-content, none);
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -84,7 +93,7 @@
 }
 
 @media (min-width: 1280px) {
-  :root:not([data-contacts-hero]) .contacts-hero:first-child {
+  :root:not([data-contacts-hero]) .contacts-hero:has(+ .contacts-hero--comparison) {
     margin-bottom: 0;
   }
 
@@ -93,21 +102,16 @@
   }
 
   /* Масштаб и смещение слоя волн взяты из фрейма Figma. */
-  .contacts-hero:where(.contacts-hero--comparison, [data-contacts-hero="graphite"] .contacts-hero)::before {
+  .contacts-hero::before {
     background-position: -0.37vw calc(50% - 7.7vw);
     background-size: 114.98% auto;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .contacts-hero:where(.contacts-hero--comparison, [data-contacts-hero="graphite"] .contacts-hero) {
-    overflow: clip;
-  }
-
-  .contacts-hero:where(.contacts-hero--comparison, [data-contacts-hero="graphite"] .contacts-hero)::before {
+  .contacts-hero::before {
     opacity: 0.16;
-    /* Начинаем с середины хода, чтобы движение было видно сразу. */
-    animation: contacts-hero-waves 13s ease-in-out -6.5s infinite alternate;
+    animation: var(--contacts-hero-wave-animation, none);
   }
 }
 
