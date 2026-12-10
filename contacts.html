@@ -15,8 +15,8 @@
     <link rel="stylesheet" href="./css/sections/slider-about/style.css?v=1784098768277">
     <link rel="stylesheet" href="./css/sections/contacts-intro/style.css?v=29">
     <link rel="stylesheet" href="./css/sections/contacts-channels/style.css?v=16">
-    <link rel="stylesheet" href="./css/sections/contacts-visit/style.css?v=33">
-    <link rel="stylesheet" href="./css/sections/contacts-route/style.css?v=40">
+    <link rel="stylesheet" href="./css/sections/contacts-visit/style.css?v=34">
+    <link rel="stylesheet" href="./css/sections/contacts-route/style.css?v=41">
     <link rel="stylesheet" href="./css/sections/contacts-requisites/style.css?v=18">
     <link rel="stylesheet" href="./css/contacts.css?v=28">
     <link rel="stylesheet" href="./css/site-cursor.css?v=1">
@@ -490,13 +490,13 @@
                 aria-label="Пеший маршрут от метро «Восток» до офиса Медиа Лайн" data-todo="office-entrance">
                 <picture class="fly__picture" aria-hidden="true">
                   <source data-fly-still-dark="(max-width: 600px)" media="not all"
-                    srcset="img/contacts/route-still-dark-600.webp?v=7 1x, img/contacts/route-still-dark-1200.webp?v=7 2x">
+                    srcset="img/contacts/route-still-dark-600.webp?v=10 1x, img/contacts/route-still-dark-1200.webp?v=10 2x">
                   <source data-fly-still-dark="all" media="not all"
-                    srcset="img/contacts/route-still-dark-1800.webp?v=7 1x, img/contacts/route-still-dark-3600.webp?v=7 2x">
+                    srcset="img/contacts/route-still-dark-1800.webp?v=10 1x, img/contacts/route-still-dark-3600.webp?v=10 2x">
                   <source media="(max-width: 600px)"
-                    srcset="img/contacts/route-still-600.webp?v=8 1x, img/contacts/route-still-1200.webp?v=8 2x">
-                  <img class="fly__still" src="img/contacts/route-still-1800.webp?v=8"
-                    srcset="img/contacts/route-still-1800.webp?v=8 1x, img/contacts/route-still-3600.webp?v=8 2x"
+                    srcset="img/contacts/route-still-600.webp?v=11 1x, img/contacts/route-still-1200.webp?v=11 2x">
+                  <img class="fly__still" src="img/contacts/route-still-1800.webp?v=11"
+                    srcset="img/contacts/route-still-1800.webp?v=11 1x, img/contacts/route-still-3600.webp?v=11 2x"
                     width="1800" height="1005" loading="lazy" decoding="async" alt="">
                 </picture>
                 <p class="contacts-visually-hidden" id="fly-route-description">
@@ -533,32 +533,48 @@
                 <span>Ориентиры на&nbsp;месте</span>
                 <svg class="contacts-visit__swipe" aria-hidden="true"><use href="#iconSwipe"></use></svg>
               </h3>
-              <p class="contacts-visit__detail text-md">От&nbsp;метро «Восток»&nbsp;— <span data-route-time="metro">7&nbsp;минут</span> пешком. Так выглядит путь от&nbsp;входа в&nbsp;здание до&nbsp;нашей двери.</p>
+              <p class="contacts-visit__detail text-md">От&nbsp;метро «Восток»&nbsp;— <span data-route-time="metro">7&nbsp;минут</span> пешком. На&nbsp;фото&nbsp;— здание и&nbsp;вход рядом с&nbsp;кафе Varka.</p>
             </div>
             <div class="swiper contacts-visit__swiper" role="region" aria-labelledby="contacts-visit-photos">
               <div class="swiper-wrapper">
                 <div class="swiper-slide">
-                  <a class="contacts-visit__photo vbox-item" href="img/contacts/visit-01-building.jpg"
-                    data-vbox data-vbtype="image" data-gall="contacts-visit" data-title="Здание бизнес-центра"
-                    aria-label="Открыть фото «Здание бизнес-центра»" aria-haspopup="dialog">
-                    <img src="img/contacts/visit-01-building.jpg" width="261" height="464" loading="lazy" alt="Здание бизнес-центра">
-                    <span class="contacts-visit__caption text-sm" aria-hidden="true"><span class="h6">01</span> Здание бизнес-центра</span>
+                  <a class="contacts-visit__photo contacts-visit__photo--arch vbox-item" href="img/contacts/visit-01-arch.webp"
+                    data-vbox data-vbtype="image" data-gall="contacts-visit" data-title="Здание с аркой"
+                    aria-label="Открыть фото «Здание с аркой»" aria-haspopup="dialog">
+                    <img src="img/contacts/visit-01-arch-preview.webp" width="960" height="540" loading="lazy" alt="Здание с аркой со стороны улицы">
+                    <span class="contacts-visit__caption text-sm" aria-hidden="true"><span class="h6">01</span> Здание с&nbsp;аркой</span>
                   </a>
                 </div>
                 <div class="swiper-slide">
-                  <a class="contacts-visit__photo contacts-visit__photo--hall vbox-item" href="img/contacts/visit-02-hall.jpg"
-                    data-vbox data-vbtype="image" data-gall="contacts-visit" data-title="Холл: проход через турникеты"
-                    aria-label="Открыть фото «Холл: проход через турникеты»" aria-haspopup="dialog">
-                    <img src="img/contacts/visit-02-hall.jpg" width="261" height="464" loading="lazy" alt="Турникеты в холле бизнес-центра">
-                    <span class="contacts-visit__caption text-sm" aria-hidden="true"><span class="h6">02</span> Холл: проход через турникеты</span>
+                  <a class="contacts-visit__photo vbox-item" href="img/contacts/visit-02-crossing.webp"
+                    data-vbox data-vbtype="image" data-gall="contacts-visit" data-title="Здание у перехода"
+                    aria-label="Открыть фото «Здание у перехода»" aria-haspopup="dialog">
+                    <img src="img/contacts/visit-02-crossing-preview.webp" width="540" height="960" loading="lazy" alt="Здание напротив пешеходного перехода">
+                    <span class="contacts-visit__caption text-sm" aria-hidden="true"><span class="h6">02</span> Здание у&nbsp;перехода</span>
                   </a>
                 </div>
                 <div class="swiper-slide">
-                  <a class="contacts-visit__photo vbox-item" href="img/contacts/visit-03-door.jpg"
-                    data-vbox data-vbtype="image" data-gall="contacts-visit" data-title="Дверь офиса Медиа Лайн"
-                    aria-label="Открыть фото «Дверь офиса Медиа Лайн»" aria-haspopup="dialog">
-                    <img src="img/contacts/visit-03-door.jpg" width="261" height="464" loading="lazy" alt="Дверь офиса Медиа Лайн">
-                    <span class="contacts-visit__caption text-sm" aria-hidden="true"><span class="h6">03</span> Дверь офиса Медиа Лайн</span>
+                  <a class="contacts-visit__photo contacts-visit__photo--library vbox-item" href="img/contacts/visit-03-library.webp"
+                    data-vbox data-vbtype="image" data-gall="contacts-visit" data-title="Вид на библиотеку"
+                    aria-label="Открыть фото «Вид на библиотеку»" aria-haspopup="dialog">
+                    <img src="img/contacts/visit-03-library-preview.webp" width="960" height="540" loading="lazy" alt="Национальная библиотека и тротуар у здания офиса">
+                    <span class="contacts-visit__caption text-sm" aria-hidden="true"><span class="h6">03</span> Вид на&nbsp;библиотеку</span>
+                  </a>
+                </div>
+                <div class="swiper-slide">
+                  <a class="contacts-visit__photo contacts-visit__photo--varka vbox-item" href="img/contacts/visit-04-varka.webp?v=2"
+                    data-vbox data-vbtype="image" data-gall="contacts-visit" data-title="Фасад с кафе Varka"
+                    aria-label="Открыть фото «Фасад с кафе Varka»" aria-haspopup="dialog">
+                    <img src="img/contacts/visit-04-varka-preview.webp?v=2" width="960" height="540" loading="lazy" alt="Тротуар вдоль фасада с вывеской кафе Varka">
+                    <span class="contacts-visit__caption text-sm" aria-hidden="true"><span class="h6">04</span> Фасад с&nbsp;кафе Varka</span>
+                  </a>
+                </div>
+                <div class="swiper-slide">
+                  <a class="contacts-visit__photo vbox-item" href="img/contacts/visit-05-entrance.webp"
+                    data-vbox data-vbtype="image" data-gall="contacts-visit" data-title="Вход рядом с кафе Varka"
+                    aria-label="Открыть фото «Вход рядом с кафе Varka»" aria-haspopup="dialog">
+                    <img src="img/contacts/visit-05-entrance-preview.webp" width="540" height="960" loading="lazy" alt="Лестница ко входу с торца здания справа от кафе Varka">
+                    <span class="contacts-visit__caption text-sm" aria-hidden="true"><span class="h6">05</span> Вход рядом с&nbsp;кафе Varka</span>
                   </a>
                 </div>
               </div>
@@ -1221,7 +1237,7 @@
     <script src="./js/index.js?v=1784098768277"></script>
     <script src="./js/contacts-config.js?v=6"></script>
     <script src="./js/contacts.js?v=38"></script>
-    <script src="./js/route-map/fly.js?v=40"></script>
+    <script src="./js/route-map/fly.js?v=42"></script>
     <script src="./js/site-cursor.js?v=1"></script>
   </body>
 </html>

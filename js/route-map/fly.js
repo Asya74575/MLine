@@ -643,7 +643,6 @@
     }
     roof.dispose();
 
-    const logo = '<img src="img/logo/logo-medialine.svg" alt="" draggable="false">';
     const createLabel = (classes, markup) => {
       const label = document.createElement('div');
       label.className = 'fl ' + classes;
@@ -655,9 +654,9 @@
     const metro = createLabel('fl--metro', METRO);
     const metroName = createLabel('fl__plate fl--metro-name', 'Метро «Восток»');
     const mallLabel = createLabel('fl--mall', '<span class="fl__plate">Dana Mall</span>');
-    const office = createLabel('fl--office', '<span class="fl__plate">' + logo + 'Медиа Лайн</span>');
+    const office = createLabel('fl--office', '<span class="fl__plate"><img src="img/logo/logo-medialine.svg" alt="" draggable="false">Медиа Лайн</span>');
     const library = createLabel('fl--place', '<span class="fl__plate">Национальная библиотека</span>');
-    const walker = createLabel('fl--walker', logo);
+    const walker = createLabel('fl--walker', '<img src="img/contacts/route-ml-team.png" alt="" draggable="false">');
     const point3D = ([x, z]) => [x, 0, z];
     const mallRoofAt = fraction => [
       mallStart[0] + mallDX * fraction, D.mall.h, mallStart[1] + mallDZ * fraction,

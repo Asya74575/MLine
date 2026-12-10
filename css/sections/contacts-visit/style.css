@@ -118,11 +118,19 @@
   aspect-ratio: 7 / 10;
   border-radius: 1.6rem;
   object-fit: cover;
-  object-position: center 12%;
+  object-position: var(--visit-photo-position, center);
 }
 
-.contacts-visit__photo--hall img {
-  object-position: center 70%;
+.contacts-visit__photo--arch {
+  --visit-photo-position: 31% center;
+}
+
+.contacts-visit__photo--library {
+  --visit-photo-position: 11% center;
+}
+
+.contacts-visit__photo--varka {
+  --visit-photo-position: right center;
 }
 
 .contacts-visit__caption {
@@ -230,12 +238,6 @@ body:has(.contacts-visit__gallery:hover, [data-contacts-lightbox] .vbox-close:ho
 @media (600px < width <= 1024px) {
   .contacts-visit__photo img {
     aspect-ratio: 1;
-  }
-}
-
-@media (600px < width <= 1024px), (max-width: 421px) {
-  .contacts-visit__photo:not(.contacts-visit__photo--hall) img {
-    object-position: center;
   }
 }
 
