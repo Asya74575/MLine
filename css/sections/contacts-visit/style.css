@@ -144,6 +144,10 @@
   outline-offset: -2px;
 }
 
+.contacts-visit .contacts-visit__photo[data-contacts-pointer-focus] {
+  outline: none;
+}
+
 /* Курсор не перекрашивает фото, подписи и кнопку закрытия. */
 body:has(.contacts-visit__gallery:hover, [data-contacts-lightbox] .vbox-close:hover) > .site-cursor {
   visibility: hidden;

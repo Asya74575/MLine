@@ -65,6 +65,13 @@ function initVisitLightbox(gallery) {
   lightboxGroup.hidden = true;
   let opener;
   let overlay;
+  let restoreKeyboardFocus = true;
+
+  gallery.addEventListener('click', (event) => {
+    if (event.target.closest('.contacts-visit__photo[data-vbox]')) {
+      restoreKeyboardFocus = event.detail === 0 && !event.pointerType;
+    }
+  });
 
   const settings = {
     ...vbox.settings,
@@ -97,7 +104,11 @@ function initVisitLightbox(gallery) {
         });
 
         const [close] = controls;
+        overlay.addEventListener('pointerdown', () => { restoreKeyboardFocus = false; });
         overlay.addEventListener('keydown', (event) => {
+          if (['Tab', 'Enter', ' ', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
+            restoreKeyboardFocus = true;
+          }
           if (event.key === 'Tab') {
             const visible = controls.filter((control) => control.getClientRects().length);
             const current = visible.indexOf(document.activeElement);
@@ -126,6 +137,16 @@ function initVisitLightbox(gallery) {
       const currentPreview = opener.isConnected && !opener.closest('[inert]')
         ? opener
         : [...gallery.querySelectorAll('.swiper-slide:not([inert]) [data-vbox]')].find(photo => photo.href === opener.href);
+      if (currentPreview && !restoreKeyboardFocus) {
+        currentPreview.dataset.contactsPointerFocus = '';
+        const clearPointerFocus = () => {
+          delete currentPreview.dataset.contactsPointerFocus;
+          currentPreview.removeEventListener('blur', clearPointerFocus);
+          currentPreview.removeEventListener('keydown', clearPointerFocus);
+        };
+        currentPreview.addEventListener('blur', clearPointerFocus);
+        currentPreview.addEventListener('keydown', clearPointerFocus);
+      }
       currentPreview?.focus({ preventScroll: true });
       if (overlay) overlay.inert = true;
       overlay = null;
