@@ -161,15 +161,27 @@ function initVisitSwiper() {
 
   const track = gallery.querySelector('.swiper');
   const wrapper = track.querySelector('.swiper-wrapper');
+  const swipeHint = gallery.querySelector('.contacts-visit__swipe');
   const slides = Array.from(wrapper.children);
   const slideGap = () => parseFloat(getComputedStyle(document.documentElement).fontSize) * 2;
   const phone = window.matchMedia('(max-width: 600px)');
-  const desktop = window.matchMedia('(min-width: 1280px)');
+  const desktop = window.matchMedia('(width > 1024px)');
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const slidesPerView = () => phone.matches ? 1.01 : 3;
+  const slidesPerView = () => phone.matches ? 1 : 3;
   const speed = () => motion.matches ? 0 : 800;
   let swiper;
   let copies = [];
+
+  if (swipeHint && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      swipeHint.classList.toggle('is-in-view', entry.isIntersecting);
+    });
+    observer.observe(swipeHint);
+  }
+
+  function syncSwipeHint(instance) {
+    gallery.classList.toggle('has-swipe', !instance.isLocked);
+  }
 
   function syncVisibleSlides(instance) {
     const visible = instance.slides.slice(instance.activeIndex, instance.activeIndex + 3);
@@ -197,11 +209,15 @@ function initVisitSwiper() {
       watchOverflow: true,
       spaceBetween: slideGap(),
       a11y: loop ? { slideLabelMessage: '', scrollOnFocus: false } : {},
-      on: loop ? {
-        init: syncVisibleSlides,
-        transitionEnd: syncVisibleSlides,
-        resize: syncVisibleSlides,
-      } : {},
+      on: {
+        init(instance) {
+          syncSwipeHint(instance);
+          if (loop) syncVisibleSlides(instance);
+        },
+        lock: syncSwipeHint,
+        unlock: syncSwipeHint,
+        ...(loop && { transitionEnd: syncVisibleSlides, resize: syncVisibleSlides }),
+      },
     });
   }
 

@@ -13,10 +13,10 @@
     <link rel="stylesheet" href="./css/global.css?v=1784098768277">
     <link rel="stylesheet" href="./css/sections/header-v2/style.css?v=1784098768277">
     <link rel="stylesheet" href="./css/sections/slider-about/style.css?v=1784098768277">
-    <link rel="stylesheet" href="./css/sections/contacts-intro/style.css?v=26">
+    <link rel="stylesheet" href="./css/sections/contacts-intro/style.css?v=27">
     <link rel="stylesheet" href="./css/sections/contacts-channels/style.css?v=13">
-    <link rel="stylesheet" href="./css/sections/contacts-visit/style.css?v=23">
-    <link rel="stylesheet" href="./css/sections/contacts-route/style.css?v=37">
+    <link rel="stylesheet" href="./css/sections/contacts-visit/style.css?v=30">
+    <link rel="stylesheet" href="./css/sections/contacts-route/style.css?v=39">
     <link rel="stylesheet" href="./css/sections/contacts-requisites/style.css?v=16">
     <link rel="stylesheet" href="./css/contacts.css?v=23">
     <link rel="stylesheet" href="./css/site-cursor.css?v=1">
@@ -230,7 +230,7 @@
         </section>
 
         <!-- Третий вариант первого экрана для согласования фона. -->
-        <section class="contacts-hero contacts-hero--comparison contacts-hero--waves" id="hero-black-waves" aria-label="Вариант 3. Чёрный фон с волнами">
+        <section class="contacts-hero contacts-hero--comparison contacts-hero--waves mb-100" id="hero-black-waves" aria-label="Вариант 3. Чёрный фон с волнами">
           <div class="container">
             <nav class="breadcrumbs" aria-label="Хлебные крошки третьего варианта">
               <a href="home-v2.html">Главная</a>
@@ -495,9 +495,9 @@
                   <source data-fly-still-dark="all" media="not all"
                     srcset="img/contacts/route-still-dark-1800.webp?v=7 1x, img/contacts/route-still-dark-3600.webp?v=7 2x">
                   <source media="(max-width: 600px)"
-                    srcset="img/contacts/route-still-600.webp?v=7 1x, img/contacts/route-still-1200.webp?v=7 2x">
-                  <img class="fly__still" src="img/contacts/route-still-1800.webp?v=7"
-                    srcset="img/contacts/route-still-1800.webp?v=7 1x, img/contacts/route-still-3600.webp?v=7 2x"
+                    srcset="img/contacts/route-still-600.webp?v=8 1x, img/contacts/route-still-1200.webp?v=8 2x">
+                  <img class="fly__still" src="img/contacts/route-still-1800.webp?v=8"
+                    srcset="img/contacts/route-still-1800.webp?v=8 1x, img/contacts/route-still-3600.webp?v=8 2x"
                     width="1800" height="1005" loading="lazy" decoding="async" alt="">
                 </picture>
                 <p class="contacts-visually-hidden" id="fly-route-description">
@@ -530,7 +530,10 @@
 
           <div class="contacts-visit__grid contacts-visit__gallery" data-visit-gallery>
             <div class="contacts-visit__gallery-intro">
-              <h3 class="h3" id="contacts-visit-photos">Ориентиры на&nbsp;месте</h3>
+              <h3 class="contacts-visit__gallery-title h3" id="contacts-visit-photos">
+                <span>Ориентиры на&nbsp;месте</span>
+                <svg class="contacts-visit__swipe" aria-hidden="true"><use href="#iconSwipe"></use></svg>
+              </h3>
               <p class="contacts-visit__detail text-md">От&nbsp;метро «Восток»&nbsp;— <span data-route-time="metro">7&nbsp;минут</span> пешком. Так выглядит путь от&nbsp;входа в&nbsp;здание до&nbsp;нашей двери.</p>
             </div>
             <div class="swiper contacts-visit__swiper" role="region" aria-labelledby="contacts-visit-photos">
@@ -544,7 +547,7 @@
                   </a>
                 </div>
                 <div class="swiper-slide">
-                  <a class="contacts-visit__photo contacts-visit__photo--orange vbox-item" href="img/contacts/visit-02-hall.jpg"
+                  <a class="contacts-visit__photo contacts-visit__photo--hall vbox-item" href="img/contacts/visit-02-hall.jpg"
                     data-vbox data-vbtype="image" data-gall="contacts-visit" data-title="Холл: проход через турникеты"
                     aria-label="Открыть фото «Холл: проход через турникеты»" aria-haspopup="dialog">
                     <img src="img/contacts/visit-02-hall.jpg" width="261" height="464" loading="lazy" alt="Турникеты в холле бизнес-центра">
@@ -552,7 +555,7 @@
                   </a>
                 </div>
                 <div class="swiper-slide">
-                  <a class="contacts-visit__photo contacts-visit__photo--purple vbox-item" href="img/contacts/visit-03-door.jpg"
+                  <a class="contacts-visit__photo vbox-item" href="img/contacts/visit-03-door.jpg"
                     data-vbox data-vbtype="image" data-gall="contacts-visit" data-title="Дверь офиса Медиа Лайн"
                     aria-label="Открыть фото «Дверь офиса Медиа Лайн»" aria-haspopup="dialog">
                     <img src="img/contacts/visit-03-door.jpg" width="261" height="464" loading="lazy" alt="Дверь офиса Медиа Лайн">
@@ -1204,6 +1207,9 @@
   <symbol fill="none" stroke="currentColor" viewBox="0 0 24 24" id="iconDownload">
     <path d="M12 4v11m-5-5 5 5 5-5M5 20h14" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
   </symbol>
+  <symbol fill="none" stroke="currentColor" viewBox="0 0 32 32" id="iconSwipe">
+    <path d="M4 6h24M7 3 4 6l3 3m18-6 3 3-3 3M14 23l-2.5-2.5a1.8 1.8 0 0 0-2.6 2.5l4.8 6h8.6l1.5-7.5a2 2 0 0 0-1.6-2.3l-5.2-1v-5.8a1.5 1.5 0 0 0-3 0Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+  </symbol>
 </svg>
 
     <script src="./libs/swiper/swiper-bundle.min.js"></script>
@@ -1215,8 +1221,8 @@
     <script src="./js/gsap.js?v=1784098768277"></script>
     <script src="./js/index.js?v=1784098768277"></script>
     <script src="./js/contacts-config.js?v=6"></script>
-    <script src="./js/contacts.js?v=35"></script>
-    <script src="./js/route-map/fly.js?v=39"></script>
+    <script src="./js/contacts.js?v=37"></script>
+    <script src="./js/route-map/fly.js?v=40"></script>
     <script src="./js/site-cursor.js?v=1"></script>
   </body>
 </html>

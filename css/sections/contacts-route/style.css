@@ -55,6 +55,12 @@ html._dark-theme {
   min-width: 0;
 }
 
+@media (1024px < width < 1280px) {
+  html:not(._dark-theme) .contacts-visit__map {
+    height: auto;
+  }
+}
+
 @media (min-width: 1280px) {
   .contacts-visit__map {
     /* Высоту ряда задаёт список с адресом и ориентирами. */
@@ -192,20 +198,10 @@ html:has(.fly__dialog[open]) {
   line-height: 1.45;
 }
 
-.fl--metro {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.fl--metro.is-flip {
-  flex-direction: row-reverse;
-}
-
 .fl--metro .fl__m {
+  display: block;
   width: clamp(20px, 3.2rem, 32px);
   height: auto;
-  flex: none;
 }
 
 .fl--office {
@@ -253,6 +249,7 @@ html:has(.fly__dialog[open]) {
 }
 
 .fly__controls {
+  --fly-control-height: 4.3rem;
   position: absolute;
   z-index: 2;
   right: max(var(--fly-edge), env(safe-area-inset-right));
@@ -260,6 +257,10 @@ html:has(.fly__dialog[open]) {
   display: flex;
   align-items: center;
   gap: 0.6rem;
+}
+
+.fly__controls > button {
+  min-block-size: var(--fly-control-height);
 }
 
 @media (min-width: 1280px) {
@@ -271,10 +272,10 @@ html:has(.fly__dialog[open]) {
 
 @media (width < 1280px) {
   .fly__back {
-    min-height: 3.2rem;
     padding: 0.35em 0.75em;
     font: inherit;
     font-size: clamp(11px, 1.4rem, 15px);
+    line-height: 1;
   }
 }
 
@@ -337,6 +338,10 @@ html:has(.fly__dialog[open]) {
 @media (max-width: 1024px) {
   .contacts-visit__map {
     height: 44.4rem;
+  }
+
+  .fly__controls {
+    --fly-control-height: 4rem;
   }
 }
 

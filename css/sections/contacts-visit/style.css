@@ -57,28 +57,43 @@
   align-items: flex-start;
 }
 
+.contacts-visit__gallery-title {
+  display: flex;
+  align-self: stretch;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.6rem;
+}
+
 .contacts-visit__gallery-intro .contacts-visit__detail {
   margin-top: 1.6rem;
 }
 
-@media (min-width: 1280px) {
-  .contacts-visit__swiper.swiper-initialized {
-    /* Ширина фото из сетки на три колонки, с ограничением для низких экранов. */
-    --visit-photo-width: min(calc((100% - 4rem) / 3), calc(62svh * 9 / 16));
-    /* Три полных слайда, два промежутка и поля для рамки фокуса. */
-    width: calc(3 * var(--visit-photo-width) + 4.8rem);
-    justify-self: start;
-  }
+.contacts-visit__swipe {
+  display: none;
+  width: 3.2rem;
+  height: 3.2rem;
+  flex: none;
+  color: var(--text-tertiary);
+  pointer-events: none;
+}
 
-  .contacts-visit__swiper:not(.swiper-initialized) {
-    overflow-x: auto;
+.contacts-visit__gallery.has-swipe .contacts-visit__swipe {
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .contacts-visit__swipe.is-in-view {
+    animation: contacts-visit-swipe-hint 1.6s ease-in-out 2;
   }
 }
 
-.contacts-visit__swiper {
-  width: auto;
-  margin: -0.4rem;
-  padding: 0.4rem;
+@keyframes contacts-visit-swipe-hint {
+  50% { transform: translateX(-0.6rem); }
+}
+
+.contacts-visit__swiper:not(.swiper-initialized) {
+  overflow-x: auto;
 }
 
 .contacts-visit__swiper:not(.swiper-initialized) .swiper-wrapper {
@@ -98,9 +113,14 @@
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 9 / 16;
+  aspect-ratio: 7 / 10;
   border-radius: 1.6rem;
   object-fit: cover;
+  object-position: center 12%;
+}
+
+.contacts-visit__photo--hall img {
+  object-position: center 70%;
 }
 
 .contacts-visit__caption {
@@ -114,38 +134,17 @@
   outline: none;
 }
 
-.contacts-visit__photo:focus-visible .contacts-visit__caption {
-  border-radius: 0.4rem;
+.contacts-visit__photo:focus-visible img {
   outline: 2px solid var(--primary-main);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
 .contacts-visit__caption .h6 {
   color: var(--contacts-accent-text);
 }
 
-@media screen and (min-width: 1280px) and (hover: hover) and (pointer: fine) and (scripting: enabled) {
-  .contacts-visit__photo--orange {
-    --photo-caption-accent: var(--ml-old-orange);
-  }
-
-  .contacts-visit__photo--purple {
-    --photo-caption-accent: var(--ml-old-purple);
-  }
-
-  ._dark-theme .contacts-visit__photo--purple {
-    --photo-caption-accent: color-mix(in srgb, var(--ml-old-purple) 75%, var(--text-white));
-  }
-
-  .contacts-visit__photo:hover .h6 {
-    color: var(--photo-caption-accent, var(--contacts-accent-text));
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .contacts-visit__caption .h6 {
-      transition: color 0.3s;
-    }
-  }
+[data-contacts-lightbox] .vbox-preloader {
+  display: none;
 }
 
 [data-contacts-lightbox] .vbox-container {
@@ -189,14 +188,6 @@
   }
 }
 
-@media (600px < width <= 1024px) {
-  /* Высота превью соответствует карточкам связи в первом ряду. */
-  .contacts-visit__photo img {
-    height: 40rem;
-    object-position: center 15%;
-  }
-}
-
 @media (max-width: 600px) {
   .contacts-visit__direction {
     grid-template-columns: minmax(0, 1fr);
@@ -208,17 +199,8 @@
     padding-top: 0;
   }
 
-  .contacts-visit__swiper:not(.swiper-initialized) {
-    overflow-x: auto;
-  }
-
   .contacts-visit__swiper:not(.swiper-initialized) .swiper-slide {
     width: 100%;
-  }
-
-  /* Высота превью соответствует карточке «Пишите» на телефоне. */
-  .contacts-visit__photo img {
-    height: 30rem;
   }
 
   [data-contacts-lightbox] .vbox-child img {

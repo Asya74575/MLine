@@ -652,7 +652,8 @@
       return label;
     };
     const METRO = '<svg class="fl__m" viewBox="-16 -16 32 32" width="32" height="32" role="img" aria-label="Метро"><circle r="15" fill="#fff" stroke="#E31E25" stroke-width="2"/><path d="M-11.2-4.5H-3L0-1.4 2.9-4.5H11.2V4.5H3.1L0 7.7-3.2 4.5H-11.2Z" fill="#E31E25"/></svg>';
-    const metro = createLabel('fl--metro', METRO + '<span class="fl__plate">Метро «Восток»</span>');
+    const metro = createLabel('fl--metro', METRO);
+    const metroName = createLabel('fl__plate fl--metro-name', 'Метро «Восток»');
     const mallLabel = createLabel('fl--mall', '<span class="fl__plate">Dana Mall</span>');
     const office = createLabel('fl--office', '<span class="fl__plate">' + logo + 'Медиа Лайн</span>');
     const library = createLabel('fl--place', '<span class="fl__plate">Национальная библиотека</span>');
@@ -776,15 +777,21 @@
       office.style.setProperty('--fly-arrow-x', (officeX - officeCenter + officeHalf) + 'px');
       office.classList.toggle('is-off', !place(office, officeCenter, officeY - office.offsetHeight / 2));
       const [metroX, metroY] = screen(point3D(D.metro));
-      const icon = metro.firstElementChild.clientWidth;
-      const metroOffset = (metro.offsetWidth - icon) / 2;
-      metro.classList.remove('is-flip');
-      if (place(metro, metroX + metroOffset, metroY)) {
-        metro.classList.remove('is-off');
-      } else {
-        metro.classList.add('is-flip');
-        metro.classList.toggle('is-off', !place(metro, metroX - metroOffset, metroY));
-      }
+      const metroVisible = place(metro, metroX, metroY);
+      metro.classList.toggle('is-off', !metroVisible);
+      const metroGap = 2 * padding + 2;
+      const metroNameHalf = metroName.offsetWidth / 2;
+      const metroNameX = metroX - metro.offsetWidth / 2 - metroGap - metroNameHalf;
+      const metroNameInset = metroNameHalf + padding + 7;
+      const metroNameNearLeft = clamp(metroNameX, metroNameInset, width - metroNameInset);
+      const metroNameDy = (metro.offsetHeight + metroName.offsetHeight) / 2 + metroGap;
+      // У левого края поднимаем или опускаем плашку, сохраняя знак на точке маршрута.
+      const metroNameVisible = metroVisible && (
+        place(metroName, metroNameX, metroY)
+        || place(metroName, metroNameNearLeft, metroY + metroNameDy)
+        || place(metroName, metroNameNearLeft, metroY - metroNameDy)
+      );
+      metroName.classList.toggle('is-off', !metroNameVisible);
       const compact = width < 340;
       const mallVisible = (compact ? compactMallPoints : mallLabelPoints).some(point => {
         const [x, y] = screen(point);
