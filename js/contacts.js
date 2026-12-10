@@ -60,6 +60,9 @@ function initVisitLightbox(gallery) {
 
   const photos = Array.from(gallery.querySelectorAll('[data-vbox]'));
   const captions = new Map(photos.map((photo) => [photo.href, photo.querySelector('img').alt]));
+  const lightboxItems = new Map();
+  const lightboxGroup = document.createElement('div');
+  lightboxGroup.hidden = true;
   let opener;
   let overlay;
 
@@ -71,7 +74,6 @@ function initVisitLightbox(gallery) {
     titleStyle: 'pill',
     onPreOpen(photo) {
       if (vbox.settings.onPreOpen(photo) === false) return false;
-      opener = photo;
       // Vbox добавляет диалог синхронно после onPreOpen.
       queueMicrotask(() => {
         overlay = document.querySelector('.vbox-overlay');
@@ -121,12 +123,33 @@ function initVisitLightbox(gallery) {
     },
     onPreClose() {
       if (vbox.settings.onPreClose() === false) return false;
-      opener.focus({ preventScroll: true });
+      const currentPreview = opener.isConnected && !opener.closest('[inert]')
+        ? opener
+        : [...gallery.querySelectorAll('.swiper-slide:not([inert]) [data-vbox]')].find(photo => photo.href === opener.href);
+      currentPreview?.focus({ preventScroll: true });
       if (overlay) overlay.inert = true;
       overlay = null;
     },
   };
-  for (const photo of photos) photo.settings = settings;
+  // Порядок в лайтбоксе остаётся прежним при циклическом свайпе.
+  const previewSettings = {
+    onPreOpen(photo) {
+      opener = photo;
+      vbox.open(lightboxItems.get(photo.href));
+      return false;
+    },
+  };
+  for (const photo of photos) {
+    const item = photo.cloneNode(false);
+    item.className = 'vbox-item';
+    item.removeAttribute('data-vbox');
+    item.settings = settings;
+    lightboxItems.set(photo.href, item);
+    lightboxGroup.append(item);
+    photo.removeAttribute('data-gall');
+    photo.settings = previewSettings;
+  }
+  gallery.append(lightboxGroup);
 }
 
 function initVisitSwiper() {
@@ -136,21 +159,54 @@ function initVisitSwiper() {
   initVisitLightbox(gallery);
   if (!window.Swiper) return;
 
+  const track = gallery.querySelector('.swiper');
+  const wrapper = track.querySelector('.swiper-wrapper');
+  const slides = Array.from(wrapper.children);
   const slideGap = () => parseFloat(getComputedStyle(document.documentElement).fontSize) * 2;
   const phone = window.matchMedia('(max-width: 600px)');
-  const slidesPerView = () => phone.matches ? 1.01 : 3;
+  const desktop = window.matchMedia('(min-width: 1280px)');
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const swiper = new window.Swiper(gallery.querySelector('.swiper'), {
-    slidesPerView: slidesPerView(),
-    speed: motion.matches ? 0 : 800,
-    watchOverflow: true,
-    spaceBetween: slideGap(),
-    navigation: {
-      prevEl: gallery.querySelector('[data-visit-prev]'),
-      nextEl: gallery.querySelector('[data-visit-next]'),
-    },
-  });
+  const slidesPerView = () => phone.matches ? 1.01 : 3;
+  const speed = () => motion.matches ? 0 : 800;
+  let swiper;
+  let copies = [];
 
+  function syncVisibleSlides(instance) {
+    const visible = instance.slides.slice(instance.activeIndex, instance.activeIndex + 3);
+    for (const slide of instance.slides) slide.inert = !visible.includes(slide);
+  }
+
+  function buildSwiper() {
+    const initialSlide = swiper ? swiper.realIndex % slides.length : 0;
+    swiper?.destroy();
+    copies.forEach(slide => slide.remove());
+    slides.forEach(slide => { slide.inert = false; });
+    const loop = desktop.matches && slides.length >= 3;
+    // Swiper нужен запас слайдов, чтобы прокрутить три видимых фото по кругу.
+    copies = loop && slides.length === 3 ? slides.map(slide => {
+      const copy = slide.cloneNode(true);
+      copy.querySelector('a').settings = slide.querySelector('a').settings;
+      return copy;
+    }) : [];
+    wrapper.append(...copies);
+    swiper = new window.Swiper(track, {
+      initialSlide,
+      loop,
+      slidesPerView: slidesPerView(),
+      speed: speed(),
+      watchOverflow: true,
+      spaceBetween: slideGap(),
+      a11y: loop ? { slideLabelMessage: '', scrollOnFocus: false } : {},
+      on: loop ? {
+        init: syncVisibleSlides,
+        transitionEnd: syncVisibleSlides,
+        resize: syncVisibleSlides,
+      } : {},
+    });
+  }
+
+  buildSwiper();
+  desktop.addEventListener('change', buildSwiper);
   window.addEventListener('resize', () => {
     const gap = slideGap();
     const slides = slidesPerView();
@@ -160,163 +216,8 @@ function initVisitSwiper() {
     swiper.update();
   });
   motion.addEventListener('change', () => {
-    swiper.params.speed = motion.matches ? 0 : 800;
+    swiper.params.speed = speed();
   });
-}
-
-const visitMapCustomization = [
-  { stylers: [{ saturation: -1 }] },
-  { tags: { any: ['water', 'building'] }, elements: 'geometry.fill', stylers: [{ color: '#D9D9DE' }] },
-  { tags: { any: ['road', 'vegetation', 'park'] }, elements: 'geometry.fill', stylers: [{ color: '#F2F2F5' }] },
-  { elements: 'label.text.fill', stylers: [{ color: '#696979' }] },
-];
-
-function initYandexMap() {
-  const block = document.querySelector('[data-visit-map]');
-  if (!block) return;
-
-  const config = window.ML_CONTACTS;
-  const surface = block.querySelector('[data-visit-map-surface]');
-  const view = block.querySelector('[data-visit-map-view]');
-  const fallback = block.querySelector('[data-visit-map-fallback]');
-  const status = block.querySelector('[data-visit-map-status]');
-  const external = block.querySelector('[data-visit-map-external]');
-  const hasCoordinates = (point) => Number.isFinite(point?.lat) && Number.isFinite(point?.lon)
-    && Math.abs(point.lat) <= 90 && Math.abs(point.lon) <= 180 && (point.lat !== 0 || point.lon !== 0);
-
-  if (config?.ymapsKey) delete view.dataset.todo;
-  if (!hasCoordinates(config?.office)) return;
-
-  const { lat, lon } = config.office;
-  external.href = `https://yandex.by/maps/?pt=${lon},${lat}&z=17&l=map`;
-  status.textContent = 'Карта загружается';
-
-  function showMap(element) {
-    element.inert = false;
-    element.removeAttribute('aria-hidden');
-    fallback.hidden = true;
-  }
-
-  function loadWidget() {
-    const url = new URL('https://yandex.by/map-widget/v1/');
-    const point = `${lon},${lat}`;
-    url.search = new URLSearchParams({ ll: point, pt: point, z: '16', l: 'map', lang: 'ru_RU', scroll: 'false' });
-    const frame = document.createElement('iframe');
-    frame.className = 'contacts-visit__map-widget';
-    frame.title = 'Яндекс.Карта · офис на улице Петра Мстиславца, 10';
-    frame.inert = true;
-    frame.setAttribute('aria-hidden', 'true');
-
-    function showFallback() {
-      window.clearTimeout(timer);
-      status.textContent = 'Карта не загрузилась';
-    }
-
-    const timer = window.setTimeout(showFallback, 12_000);
-    frame.addEventListener('error', () => {
-      frame.remove();
-      showFallback();
-    }, { once: true });
-    frame.addEventListener('load', () => {
-      if (!frame.isConnected) return;
-      window.clearTimeout(timer);
-      showMap(frame);
-    }, { once: true });
-    frame.src = url.href;
-    surface.prepend(frame);
-  }
-
-  async function loadApiMap() {
-    const url = new URL('https://api-maps.yandex.ru/v3/');
-    url.searchParams.set('apikey', config.ymapsKey);
-    url.searchParams.set('lang', 'ru_RU');
-    const script = document.createElement('script');
-    script.src = url.href;
-    script.async = true;
-
-    let map;
-    let timer;
-    const deadline = new Promise((_, reject) => {
-      timer = window.setTimeout(reject, 12_000);
-    });
-
-    try {
-      const api = new Promise((resolve, reject) => {
-        script.addEventListener('load', () => {
-          if (!window.ymaps3) {
-            reject();
-            return;
-          }
-          window.ymaps3.ready.then(() => resolve(window.ymaps3), reject);
-        }, { once: true });
-        script.addEventListener('error', () => reject(), { once: true });
-        document.head.append(script);
-      });
-      const { YMap, YMapDefaultSchemeLayer, YMapDefaultFeaturesLayer, YMapMarker, YMapListener } =
-        await Promise.race([api, deadline]);
-
-      const center = [lon, lat];
-      let zoom = 16;
-      map = new YMap(view, { location: { center, zoom }, mode: 'vector', behaviors: ['drag'] });
-      const groundId = YMapDefaultSchemeLayer.defaultProps.source + ':ground';
-      let listener;
-      await Promise.race([new Promise((resolve) => {
-        listener = new YMapListener({
-          onStateChanged(state) {
-            const tiles = state.getLayerState(groundId, 'tile');
-            if (tiles?.tilesLoaded > 0 && tiles.tilesReady > 0) resolve();
-          },
-        });
-        map.addChild(listener);
-        map.addChild(new YMapDefaultSchemeLayer({ customization: visitMapCustomization }));
-      }), deadline]);
-      map.removeChild(listener);
-      map.addChild(new YMapDefaultFeaturesLayer());
-      const marker = block.querySelector('[data-visit-map-marker]').content.firstElementChild.cloneNode(true);
-      map.addChild(new YMapMarker({ coordinates: center }, marker));
-
-      for (const button of block.querySelectorAll('[data-visit-map-zoom]')) {
-        button.addEventListener('click', () => {
-          zoom = Math.min(20, Math.max(3, zoom + Number(button.dataset.visitMapZoom)));
-          map.setLocation({ zoom });
-        });
-      }
-
-      showMap(view);
-      block.querySelector('[data-visit-map-controls]').hidden = false;
-      return true;
-    } catch {
-      map?.destroy();
-      script.remove();
-      return false;
-    } finally {
-      window.clearTimeout(timer);
-    }
-  }
-
-  async function loadMap() {
-    if (!navigator.onLine) {
-      status.textContent = 'Карта не загрузилась';
-      window.addEventListener('online', loadMap, { once: true });
-      return;
-    }
-
-    status.textContent = 'Карта загружается';
-    if (config.ymapsKey && await loadApiMap()) return;
-    loadWidget();
-  }
-
-  if (!('IntersectionObserver' in window)) {
-    loadMap();
-    return;
-  }
-
-  const observer = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    observer.disconnect();
-    loadMap();
-  }, { rootMargin: `${window.innerHeight}px 0px` });
-  observer.observe(block);
 }
 
 function initContactsCopy() {
@@ -355,109 +256,10 @@ function initContactsCopy() {
   });
 }
 
-function initClientsMarquee() {
-  const viewport = document.querySelector('[data-contacts-clients]');
-  const list = viewport?.querySelector('.contacts-clients__list');
-  if (!list) return;
-
-  // Два одинаковых набора с одинаковым зазором стыкуются при сдвиге на 50%.
-  const duplicate = list.cloneNode(true);
-  duplicate.setAttribute('aria-hidden', 'true');
-  list.after(duplicate);
-  viewport.classList.add('has-marquee');
-  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  viewport.addEventListener('blur', () => {
-    if (!motion.matches) viewport.scrollLeft = 0;
-  });
-
-  if (!('IntersectionObserver' in window)) {
-    viewport.classList.add('is-in-view');
-    return;
-  }
-
-  const observer = new IntersectionObserver(([entry]) => {
-    viewport.classList.toggle('is-in-view', entry.isIntersecting);
-  });
-  observer.observe(viewport);
-}
-
-function initContactsCursor() {
-  if (!document.querySelector('.contacts-main')) return;
-
-  const media = window.matchMedia('(min-width: 1280px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-  const cursor = document.createElement('span');
-  cursor.className = 'contacts-cursor';
-  cursor.setAttribute('aria-hidden', 'true');
-  document.body.append(cursor);
-
-  let x;
-  let y;
-  let targetX;
-  let targetY;
-  let lastTime;
-  let frame = 0;
-
-  function paint() {
-    cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-  }
-
-  function follow(time) {
-    const progress = 1 - Math.exp(-Math.min(time - lastTime, 50) / 55);
-    lastTime = time;
-    x += (targetX - x) * progress;
-    y += (targetY - y) * progress;
-
-    if (Math.hypot(targetX - x, targetY - y) > 0.25) {
-      frame = requestAnimationFrame(follow);
-    } else {
-      x = targetX;
-      y = targetY;
-      frame = 0;
-    }
-    paint();
-  }
-
-  function hide() {
-    cancelAnimationFrame(frame);
-    frame = 0;
-    x = undefined;
-    cursor.classList.remove('is-visible');
-  }
-
-  window.addEventListener('pointermove', (event) => {
-    if (!media.matches || event.pointerType !== 'mouse') {
-      hide();
-      return;
-    }
-
-    targetX = event.clientX;
-    targetY = event.clientY;
-    if (x === undefined) {
-      x = targetX;
-      y = targetY;
-      paint();
-      cursor.classList.add('is-visible');
-    } else if (!frame) {
-      lastTime = performance.now();
-      frame = requestAnimationFrame(follow);
-    }
-  }, { passive: true });
-
-  document.documentElement.addEventListener('pointerleave', hide);
-  document.addEventListener('focusin', (event) => {
-    if (event.target.matches(':focus-visible')) hide();
-  });
-  window.addEventListener('blur', hide);
-  media.addEventListener('change', hide);
-}
-
 document.addEventListener('DOMContentLoaded', () => {
   initContactsMessengers();
   initContactsStatus();
   initContactsKeyboard();
   initVisitSwiper();
-  initYandexMap();
   initContactsCopy();
-  initClientsMarquee();
-  initContactsCursor();
 });

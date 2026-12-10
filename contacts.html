@@ -15,11 +15,11 @@
     <link rel="stylesheet" href="./css/sections/slider-about/style.css?v=1784098768277">
     <link rel="stylesheet" href="./css/sections/contacts-intro/style.css?v=26">
     <link rel="stylesheet" href="./css/sections/contacts-channels/style.css?v=13">
-    <link rel="stylesheet" href="./css/sections/contacts-visit/style.css?v=17">
-    <link rel="stylesheet" href="./css/sections/contacts-route/style.css?v=28">
-    <link rel="stylesheet" href="./css/sections/contacts-requisites/style.css?v=15">
-    <link rel="stylesheet" href="./css/sections/contacts-clients/style.css?v=9">
-    <link rel="stylesheet" href="./css/contacts.css?v=16">
+    <link rel="stylesheet" href="./css/sections/contacts-visit/style.css?v=23">
+    <link rel="stylesheet" href="./css/sections/contacts-route/style.css?v=37">
+    <link rel="stylesheet" href="./css/sections/contacts-requisites/style.css?v=16">
+    <link rel="stylesheet" href="./css/contacts.css?v=23">
+    <link rel="stylesheet" href="./css/site-cursor.css?v=1">
 
     <script>
       const hero = new URLSearchParams(location.search).get('hero');
@@ -295,7 +295,6 @@
                 </a>
               </li>
             </ul>
-            <p class="contacts-channels__note text-sm">По&nbsp;срочным вопросам&nbsp;— Telegram 24/7</p>
           </article>
 
           <article class="contacts-channels__card el-anim">
@@ -389,7 +388,7 @@
               </div>
             </div>
             <div class="contacts-requisites__actions">
-              <a class="button-primary" href="files/rekvizity-media-line.pdf" download>
+              <a class="button-primary" href="files/rekvizity-media-line.pdf?v=2" download>
                 Скачать реквизиты
                 <svg aria-hidden="true"><use href="#iconDownload"></use></svg>
               </a>
@@ -399,7 +398,8 @@
 
           <details class="contacts-requisites__more">
             <summary class="contacts-requisites__summary h7">
-              Показать все реквизиты
+              <span class="contacts-requisites__show">Показать все реквизиты</span>
+              <span class="contacts-requisites__hide">Скрыть реквизиты</span>
               <svg aria-hidden="true"><use href="#iconChevron"></use></svg>
             </summary>
             <table role="table" class="contacts-requisites__table" aria-labelledby="contacts-requisites-title">
@@ -407,6 +407,10 @@
                 <tr role="row">
                   <th role="rowheader" scope="row" class="text-sm">Организация</th>
                   <td role="cell" class="text-sm">ООО «Медиа Лайн Компани»</td>
+                </tr>
+                <tr role="row">
+                  <th role="rowheader" scope="row" class="text-sm">Директор</th>
+                  <td role="cell" class="text-sm">Нестерович Роман Валерьевич, действует на&nbsp;основании Устава</td>
                 </tr>
                 <tr role="row">
                   <th role="rowheader" scope="row" class="text-sm">Юридический адрес</th>
@@ -445,6 +449,13 @@
           <div class="contacts-visit__grid">
             <dl class="contacts-visit__directions">
               <div class="contacts-visit__direction">
+                <dt class="section-title">/ Адрес</dt>
+                <dd>
+                  <p class="text-lg">ул.&nbsp;Петра Мстиславца, дом&nbsp;10</p>
+                  <p class="contacts-visit__detail text-sm">этаж&nbsp;2, помещение&nbsp;252</p>
+                </dd>
+              </div>
+              <div class="contacts-visit__direction">
                 <dt class="section-title">/ Метро</dt>
                 <dd>
                   <p class="contacts-visit__metro text-lg">
@@ -455,13 +466,6 @@
                     м.&nbsp;«Восток»
                   </p>
                   <p class="contacts-visit__detail text-sm">выход в&nbsp;сторону Национальной библиотеки и&nbsp;ул.&nbsp;Жасминовая</p>
-                </dd>
-              </div>
-              <div class="contacts-visit__direction">
-                <dt class="section-title">/ Адрес</dt>
-                <dd>
-                  <p class="text-lg">ул.&nbsp;Петра Мстиславца, дом&nbsp;10</p>
-                  <p class="contacts-visit__detail text-sm">этаж&nbsp;2, помещение&nbsp;252</p>
                 </dd>
               </div>
               <div class="contacts-visit__direction">
@@ -480,30 +484,47 @@
               </div>
             </dl>
 
-            <div class="contacts-visit__map" data-visit-map>
-              <div class="contacts-visit__map-surface" data-visit-map-surface>
-                <div class="contacts-visit__map-view" data-visit-map-view data-todo="ymaps-key" aria-hidden="true" inert></div>
-                <div class="contacts-visit__map-fallback" data-visit-map-fallback>
-                  <p class="text-md" data-visit-map-status>Карта недоступна</p>
-                  <a class="button-primary button-md" data-visit-map-external
-                    href="https://yandex.by/maps/?pt=27.65016,53.930799&amp;z=17&amp;l=map" target="_blank" rel="noopener">
-                    Открыть в&nbsp;Яндекс.Картах
-                    <svg aria-hidden="true"><use href="#iconArrowRT"></use></svg>
-                  </a>
+
+            <!-- css\sections\contacts-route\style.css -->
+            <div class="contacts-visit__map">
+              <div class="contacts-route fly" id="contacts-route" data-fly role="region"
+                aria-label="Пеший маршрут от метро «Восток» до офиса Медиа Лайн" data-todo="office-entrance">
+                <picture class="fly__picture" aria-hidden="true">
+                  <source data-fly-still-dark="(max-width: 600px)" media="not all"
+                    srcset="img/contacts/route-still-dark-600.webp?v=7 1x, img/contacts/route-still-dark-1200.webp?v=7 2x">
+                  <source data-fly-still-dark="all" media="not all"
+                    srcset="img/contacts/route-still-dark-1800.webp?v=7 1x, img/contacts/route-still-dark-3600.webp?v=7 2x">
+                  <source media="(max-width: 600px)"
+                    srcset="img/contacts/route-still-600.webp?v=7 1x, img/contacts/route-still-1200.webp?v=7 2x">
+                  <img class="fly__still" src="img/contacts/route-still-1800.webp?v=7"
+                    srcset="img/contacts/route-still-1800.webp?v=7 1x, img/contacts/route-still-3600.webp?v=7 2x"
+                    width="1800" height="1005" loading="lazy" decoding="async" alt="">
+                </picture>
+                <p class="contacts-visually-hidden" id="fly-route-description">
+                  От метро «Восток» идите мимо Dana Mall по&nbsp;ул.&nbsp;Жасминовой к&nbsp;фонтану и&nbsp;дому&nbsp;10 по&nbsp;ул.&nbsp;Петра Мстиславца.
+                  На карте также подписан просп.&nbsp;Независимости.
+                </p>
+                <div class="fly__view" role="group" aria-label="Поворот 3D-карты клавишами со стрелками"
+                  aria-describedby="fly-route-description" tabindex="0">
+                  <canvas class="fly__canvas" aria-hidden="true"></canvas>
+                  <div class="fly__labels" aria-hidden="true"></div>
                 </div>
-                <div class="contacts-visit__zoom" data-visit-map-controls hidden>
-                  <button class="button-outline" type="button" data-visit-map-zoom="1" aria-label="Увеличить масштаб">+</button>
-                  <button class="button-outline" type="button" data-visit-map-zoom="-1" aria-label="Уменьшить масштаб">−</button>
+                <button class="fly__fullscreen button-primary" type="button" aria-label="Развернуть карту на весь экран"
+                  title="Развернуть карту на весь экран" aria-expanded="false" aria-controls="contacts-route" hidden>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path class="fly__expand-icon" d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/>
+                    <path class="fly__collapse-icon" d="M4 9h5V4m11 5h-5V4M9 20v-5H4m11 5v-5h5"/>
+                  </svg>
+                </button>
+                <div class="fly__controls">
+                  <button class="fly__play button-primary" type="button" hidden>Показать путь</button>
+                  <button class="fly__back button" type="button" hidden>Вернуть ракурс</button>
                 </div>
+                <a class="fly__osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
+                  aria-label="Данные карты © участники OpenStreetMap">© OpenStreetMap</a>
               </div>
-              <template data-visit-map-marker>
-                <div class="contacts-visit__marker">
-                  <span class="contacts-visit__marker-pin">
-                    <img src="img/logo/logo-medialine.svg" width="40" height="40" alt="">
-                  </span>
-                  <span class="contacts-visit__marker-caption">Медиа Лайн · 2&nbsp;этаж</span>
-                </div>
-              </template>
+              <dialog class="fly__dialog" aria-label="Полноэкранная карта"></dialog>
             </div>
           </div>
 
@@ -511,14 +532,6 @@
             <div class="contacts-visit__gallery-intro">
               <h3 class="h3" id="contacts-visit-photos">Ориентиры на&nbsp;месте</h3>
               <p class="contacts-visit__detail text-md">От&nbsp;метро «Восток»&nbsp;— <span data-route-time="metro">7&nbsp;минут</span> пешком. Так выглядит путь от&nbsp;входа в&nbsp;здание до&nbsp;нашей двери.</p>
-              <div class="contacts-visit__gallery-controls">
-                <button class="arrow-btn swiper-button-lock" type="button" data-visit-prev aria-label="Предыдущий ориентир">
-                  <svg aria-hidden="true"><use href="#iconArrowLeft"></use></svg>
-                </button>
-                <button class="arrow-btn swiper-button-lock" type="button" data-visit-next aria-label="Следующий ориентир">
-                  <svg aria-hidden="true"><use href="#iconArrowRight"></use></svg>
-                </button>
-              </div>
             </div>
             <div class="swiper contacts-visit__swiper" role="region" aria-labelledby="contacts-visit-photos">
               <div class="swiper-wrapper">
@@ -548,192 +561,6 @@
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- css\sections\contacts-route\style.css -->
-      <section class="contacts-route fly mb-180" id="contacts-route" aria-labelledby="contacts-route-title">
-        <h2 class="contacts-visually-hidden" id="contacts-route-title">Путь от метро</h2>
-        <div class="fly__track" data-fly>
-          <div class="fly__stage">
-            <picture class="fly__picture">
-              <source data-fly-still-dark media="not all"
-                srcset="img/contacts/route-still-dark-1800.webp?v=1 1800w, img/contacts/route-still-dark-3600.webp?v=1 3600w"
-                sizes="(max-width: 1800px) 100vw, 1800px">
-              <img class="fly__still" src="img/contacts/route-still-1800.webp?v=4"
-                srcset="img/contacts/route-still-1800.webp?v=4 1800w, img/contacts/route-still-3600.webp?v=4 3600w"
-                sizes="(max-width: 1800px) 100vw, 1800px" width="1800" height="896" loading="lazy" decoding="async"
-                alt="Конец маршрута: дом 10 по улице Петра Мстиславца, вход с торца и фонтан у площади">
-            </picture>
-            <div class="fly__view" aria-hidden="true">
-              <canvas class="fly__canvas"></canvas>
-              <div class="fly__labels"></div>
-            </div>
-            <div class="fly__guide">
-              <ol class="fly__steps" role="list">
-                <li class="fly__step">
-                  <p class="section-title">/ Как&nbsp;пройти от&nbsp;метро</p>
-                  <h3 class="h2">Метро, Dana Mall и&nbsp;фонтан&nbsp;— рядом с&nbsp;офисом</h3>
-                  <p class="text-md">Карта района по&nbsp;данным OpenStreetMap<span class="fly__prompt">. Листайте&nbsp;— пройдём от&nbsp;метро до&nbsp;двери</span>.</p>
-                </li>
-                <li class="fly__step">
-                  <p class="section-title">/ Метро «Восток»</p>
-                  <h3 class="h2">Выходите к&nbsp;Национальной библиотеке</h3>
-                  <p class="text-md">Выход в&nbsp;сторону библиотеки и&nbsp;ул.&nbsp;Жасминовой. До&nbsp;офиса&nbsp;— <span data-route-time="metro">7&nbsp;минут</span> пешком.</p>
-                </li>
-                <li class="fly__step">
-                  <p class="section-title">/ <span data-route-time="metro">7&nbsp;минут</span> пешком</p>
-                  <h3 class="h2">Идите мимо Dana Mall к&nbsp;фонтану</h3>
-                  <p class="text-md">Наше здание&nbsp;— за&nbsp;фонтаном. Ориентир&nbsp;— кафе Varka.</p>
-                </li>
-                <li class="fly__step">
-                  <p class="section-title">/ ул.&nbsp;Петра Мстиславца, 10</p>
-                  <h3 class="h2" tabindex="-1">Вы&nbsp;пришли: Медиа Лайн</h3>
-                  <p class="text-md">Вход с&nbsp;торца здания справа, 2&nbsp;этаж, помещение&nbsp;252.</p>
-                </li>
-              </ol>
-              <div class="fly__controls"></div>
-            </div>
-          </div>
-        </div>
-        <div class="fly__after container">
-          <aside class="fly__panel" aria-label="Время в пути">
-            <p class="section-title">/ Пешком</p>
-            <ul class="fly__walk">
-              <li>
-                <svg aria-hidden="true"><use href="#iconWalk"></use></svg>
-                <span class="fly__time text-sm"><span class="h1" data-route-minutes="metro">7</span>&nbsp;мин</span>
-                <span class="text-sm">от&nbsp;метро «Восток»</span>
-              </li>
-              <li>
-                <svg aria-hidden="true"><use href="#iconWalk"></use></svg>
-                <span class="fly__time text-sm"><span class="h1" data-route-minutes="mall">6</span>&nbsp;мин</span>
-                <span class="text-sm">от&nbsp;ТРЦ Dana Mall</span>
-              </li>
-              <li>
-                <svg aria-hidden="true"><use href="#iconWalk"></use></svg>
-                <span class="fly__time text-sm"><span class="h1" data-route-minutes="parking">9</span>&nbsp;мин</span>
-                <span class="text-sm">от&nbsp;парковки у&nbsp;библиотеки</span>
-              </li>
-            </ul>
-            <p class="section-title fly__parking">/ На&nbsp;машине</p>
-            <p class="text-sm">Бесплатная парковка у&nbsp;Национальной библиотеки и&nbsp;вдоль ул.&nbsp;Петра Мстиславца.</p>
-            <div class="fly__actions">
-              <a class="button-primary button-md" data-fly-directions data-todo="office-entrance"
-                href="https://yandex.by/maps/?rtext=~53.930799,27.65016&amp;rtt=pd" target="_blank" rel="noopener">
-                Маршрут в&nbsp;Яндекс.Картах <svg aria-hidden="true"><use href="#iconArrowRT"></use></svg>
-              </a>
-              <button class="fly__back button-outline button-md" type="button" hidden>Вернуться к&nbsp;маршруту</button>
-            </div>
-            <p class="fly__osm text-sm">Данные карты ©&nbsp;<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">участники OpenStreetMap</a></p>
-          </aside>
-        </div>
-      </section>
-
-      <!-- css\sections\contacts-clients\style.css -->
-      <section class="contacts-clients" id="contacts-clients" aria-labelledby="contacts-clients-title" tabindex="-1" data-todo="colored-client-logos">
-        <div class="contacts-clients__head container el-anim">
-          <h2 class="h1" id="contacts-clients-title">Свои проекты нам доверили</h2>
-          <a class="button-outline" href="https://www.medialine.by/about/clients/" target="_blank" rel="noopener">
-            Все клиенты
-            <svg aria-hidden="true"><use href="#iconArrowRT"></use></svg>
-          </a>
-        </div>
-        <div class="contacts-clients__viewport" data-contacts-clients role="region" aria-label="Логотипы клиентов" tabindex="0">
-          <div class="contacts-clients__track">
-            <ul class="contacts-clients__list" role="list">
-              <li class="contacts-clients__item">
-                <img src="img/clients/belarusbak-new.svg" width="300" height="52" alt="Беларусбанк">
-              </li>
-              <li class="contacts-clients__item">
-                <img src="img/clients/mers.png" width="283" height="73" alt="Mercedes-Benz">
-              </li>
-              <li class="contacts-clients__item">
-                <img src="img/clients/evroopt.png" width="177" height="119" alt="Евроопт">
-              </li>
-              <li class="contacts-clients__item">
-                <img src="img/clients/belkart-new.svg" width="255" height="55" alt="Белкарт">
-              </li>
-              <li class="contacts-clients__item">
-                <img src="img/clients/belagro-new.svg" width="345" height="47" alt="Белагропромбанк">
-              </li>
-              <li class="contacts-clients__item">
-                <img src="img/clients/dabrabit.png" width="245" height="69" alt="Банк Дабрабыт">
-              </li>
-              <li class="contacts-clients__item">
-                <img src="img/clients/ecco-new.svg" width="191" height="53" alt="ECCO">
-              </li>
-              <li class="contacts-clients__item">
-                <img src="img/clients/belaruskali.png" width="133" height="145" alt="Беларуськалий">
-              </li>
-              <li class="contacts-clients__item">
-                <img src="img/clients/mtz.png" width="257" height="81" alt="BELARUS, Минский тракторный завод">
-              </li>
-              <li class="contacts-clients__item">
-                <img src="img/clients/gomselmash.png" width="283" height="57" alt="Гомсельмаш">
-              </li>
-              <li class="contacts-clients__item">
-                <img src="img/clients/knauf.png" width="193" height="105" alt="Knauf">
-              </li>
-              <li class="contacts-clients__item">
-                <img src="img/clients/xerox.png" width="249" height="55" alt="Xerox">
-              </li>
-              <li class="contacts-clients__item">
-                <img src="img/clients/rosneft.png" width="187" height="121" alt="Роснефть">
-              </li>
-              <li class="contacts-clients__item">
-                <img src="img/clients/sosedi.png" width="245" height="63" alt="Соседи">
-              </li>
-              <li class="contacts-clients__item">
-                <img src="img/clients/newbor.png" width="177" height="121" alt="Новая Боровая">
-              </li>
-              <li class="contacts-clients__item">
-                <img src="img/clients/bereg.svg" width="251" height="44" alt="Чистый берег">
-              </li>
-              <li class="contacts-clients__item">
-                <img src="img/clients/a100.png" width="231" height="115" alt="А-100 Девелопмент">
-              </li>
-              <li class="contacts-clients__item">
-                <img src="img/clients/santa.png" width="319" height="167" alt="Санта">
-              </li>
-              <li class="contacts-clients__item">
-                <img src="img/clients/malanka-new.svg" width="305" height="42" alt="Маланка">
-              </li>
-              <li class="contacts-clients__item">
-                <img src="img/clients/kristal-new.svg" width="257" height="67" alt="Минск Кристалл">
-              </li>
-              <li class="contacts-clients__item">
-                <img src="img/clients/milkavita.png" width="133" height="149" alt="Милкавита">
-              </li>
-              <li class="contacts-clients__item">
-                <img src="img/clients/shatem.png" width="317" height="75" alt="Шате-М Плюс">
-              </li>
-              <li class="contacts-clients__item">
-                <img src="img/clients/markformelle.png" width="205" height="91" alt="Mark Formelle">
-              </li>
-              <li class="contacts-clients__item">
-                <img src="img/clients/status.png" width="319" height="167" alt="Статусбанк">
-              </li>
-              <li class="contacts-clients__item">
-                <img src="img/clients/tkbank.png" width="319" height="167" alt="Банк Торговый Капитал">
-              </li>
-              <li class="contacts-clients__item">
-                <img src="img/clients/belmed.png" width="157" height="137" alt="Белмедпрепараты">
-              </li>
-              <li class="contacts-clients__item">
-                <img src="img/clients/nbrb.png" width="163" height="163" alt="Национальный банк Республики Беларусь">
-              </li>
-              <li class="contacts-clients__item">
-                <img src="img/clients/mchs.png" width="147" height="147" alt="МЧС Беларуси">
-              </li>
-              <li class="contacts-clients__item">
-                <img src="img/clients/asb-new.svg" width="280" height="28" alt="АСБ Лизинг">
-              </li>
-              <li class="contacts-clients__item">
-                <img src="img/clients/zoomlion.png" width="285" height="33" alt="Zoomlion">
-              </li>
-            </ul>
           </div>
         </div>
       </section>
@@ -1387,8 +1214,9 @@
     <script src="./libs/vbox/script.js"></script>
     <script src="./js/gsap.js?v=1784098768277"></script>
     <script src="./js/index.js?v=1784098768277"></script>
-    <script src="./js/contacts-config.js?v=5"></script>
-    <script src="./js/contacts.js?v=30"></script>
-    <script src="./js/route-map/fly.js?v=25"></script>
+    <script src="./js/contacts-config.js?v=6"></script>
+    <script src="./js/contacts.js?v=35"></script>
+    <script src="./js/route-map/fly.js?v=39"></script>
+    <script src="./js/site-cursor.js?v=1"></script>
   </body>
 </html>

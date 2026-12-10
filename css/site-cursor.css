@@ -1,0 +1,45 @@
+.site-cursor {
+  display: none;
+}
+
+@media (min-width: 1280px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* Прозрачная шапка поверх первого экрана лежит на тёмном фоне. */
+  body:has(.welcome, .contacts-hero) .header:not(.fixed) {
+    --site-cursor-backdrop: var(--text-secondary);
+  }
+
+  .site-cursor {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    /* Точка остаётся над лайтбоксом Vbox. */
+    z-index: 1000000;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.16s ease;
+  }
+
+  .site-cursor::before {
+    content: "";
+    position: absolute;
+    width: 5.4rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background-color: #000;
+    transform: translate(-50%, -50%) scale(0.167);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Внутри чужого iframe координаты указателя недоступны странице. */
+  body:not(:has(iframe:hover)) > .site-cursor.is-visible {
+    opacity: 1;
+  }
+
+  .site-cursor.is-expanded::before {
+    background-color: transparent;
+    backdrop-filter: invert(1);
+    backdrop-filter: url("#site-cursor-colors");
+    transform: translate(-50%, -50%) scale(1);
+  }
+}

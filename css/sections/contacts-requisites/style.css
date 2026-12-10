@@ -95,6 +95,11 @@
   color: var(--contacts-accent-text);
 }
 
+.contacts-requisites__more:not([open]) .contacts-requisites__hide,
+.contacts-requisites__more[open] .contacts-requisites__show {
+  display: none;
+}
+
 .contacts-requisites__summary svg {
   width: 2.4rem;
   height: 2.4rem;
