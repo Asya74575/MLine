@@ -3,37 +3,31 @@
 }
 
 .contacts-hero {
-  --contacts-hero-blue: #4487F1;
-  --contacts-hero-shade: var(--text-primary);
+  --contacts-hero-bg: #000;
   position: relative;
   isolation: isolate;
   padding: 16rem 0 9.6rem;
-  background-color: var(--contacts-hero-blue);
+  background-color: var(--contacts-hero-bg);
   color: var(--text-white);
 }
 
-._dark-theme .contacts-hero {
-  --contacts-hero-shade: var(--bg-secondary);
+.contacts-hero--comparison {
+  display: none;
 }
 
-.contacts-hero::before,
-.contacts-hero::after {
+.contacts-hero:where(.contacts-hero--comparison, [data-contacts-hero="graphite"] .contacts-hero) {
+  --contacts-hero-bg: #212126;
+}
+
+.contacts-hero:where(.contacts-hero--comparison, [data-contacts-hero="graphite"] .contacts-hero)::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-}
-
-.contacts-hero::before {
   background: url("../../../img/contacts/hero-waves.webp") center / cover no-repeat;
+  filter: grayscale(1);
   opacity: 0.1;
-}
-
-/* Затемнение сохраняет контраст текста и прозрачного хедера. */
-.contacts-hero::after {
-  background-color: var(--contacts-hero-shade);
-  opacity: 0.28;
 }
 
 .contacts-hero .breadcrumbs {
@@ -84,32 +78,36 @@
 }
 
 .contacts-hero .button-outline:hover {
-  background-color: color-mix(in srgb, var(--contacts-hero-shade) 20%, transparent);
+  background-color: color-mix(in srgb, var(--text-white) 12%, transparent);
   border-color: var(--text-white);
   color: var(--text-white);
 }
 
 @media (min-width: 1280px) {
+  :root:not([data-contacts-hero]) .contacts-hero:first-child {
+    margin-bottom: 0;
+  }
+
+  :root:not([data-contacts-hero]) .contacts-hero--comparison {
+    display: block;
+  }
+
   /* Масштаб и смещение слоя волн взяты из фрейма Figma. */
-  .contacts-hero::before {
+  .contacts-hero:where(.contacts-hero--comparison, [data-contacts-hero="graphite"] .contacts-hero)::before {
     background-position: -0.37vw calc(50% - 7.7vw);
     background-size: 114.98% auto;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .contacts-hero {
+  .contacts-hero:where(.contacts-hero--comparison, [data-contacts-hero="graphite"] .contacts-hero) {
     overflow: clip;
   }
 
-  .contacts-hero::before {
+  .contacts-hero:where(.contacts-hero--comparison, [data-contacts-hero="graphite"] .contacts-hero)::before {
     opacity: 0.16;
     /* Начинаем с середины хода, чтобы движение было видно сразу. */
     animation: contacts-hero-waves 13s ease-in-out -6.5s infinite alternate;
-  }
-
-  .contacts-hero::after {
-    opacity: 0.31;
   }
 }
 
