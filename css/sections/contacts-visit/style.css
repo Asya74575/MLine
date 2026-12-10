@@ -227,6 +227,28 @@ body:has(.contacts-visit__gallery:hover, [data-contacts-lightbox] .vbox-close:ho
   }
 }
 
+@media (600px < width <= 1024px) {
+  .contacts-visit__photo img {
+    aspect-ratio: 1;
+  }
+}
+
+@media (600px < width <= 1024px), (max-width: 421px) {
+  .contacts-visit__photo:not(.contacts-visit__photo--hall) img {
+    object-position: center;
+  }
+}
+
+@media (max-width: 421px) {
+  .contacts-visit__gallery-title {
+    font-size: 1.8rem;
+  }
+
+  .contacts-visit__photo img {
+    aspect-ratio: 6 / 5;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .contacts-visit__head.el-anim {
     transform: none;

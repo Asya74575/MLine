@@ -134,7 +134,7 @@
 
 @media (max-width: 600px) {
   .contacts-hero {
-    padding-block: 8.8rem 3.2rem;
+    padding-block-start: 8.8rem;
   }
 
   .contacts-hero .breadcrumbs {

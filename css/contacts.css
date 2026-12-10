@@ -27,8 +27,8 @@ html:has(:focus-visible) {
     --contacts-section-space: 10rem;
   }
 
-  .contacts-overview > :is(.contacts-hero.mb-100, .contacts-channels),
-  .contacts-main > :is(.contacts-requisites, .contacts-visit, .slider-about) {
+  .contacts-overview > .contacts-hero.mb-100,
+  .contacts-main > :is(.contacts-requisites, .contacts-visit) {
     margin-bottom: var(--contacts-section-space);
   }
 }
@@ -36,6 +36,66 @@ html:has(:focus-visible) {
 @media (min-width: 1280px) {
   .contacts-main {
     --contacts-section-space: var(--contacts-hero-bottom-space);
+  }
+}
+
+@media (600px < width <= 1024px) {
+  body:has(> .contacts-main) {
+    /* Ограничиваем кегли масштабом при 1025 px, сохраняя размеры сетки. */
+    --contacts-type-unit: min(1rem, 7.118px);
+    font-size: calc(1.8 * var(--contacts-type-unit));
+  }
+
+  :is(.contacts-main, .contacts-main ~ .footer) .h1 {
+    font-size: calc(4 * var(--contacts-type-unit));
+  }
+
+  :is(.contacts-main, .contacts-main ~ .footer) .h2 {
+    font-size: calc(3.8 * var(--contacts-type-unit));
+  }
+
+  .contacts-main .h3 {
+    font-size: calc(3.2 * var(--contacts-type-unit));
+  }
+
+  .contacts-main :is(.h6, .text-lg),
+  .contacts-main ~ .footer .footer-side__title {
+    font-size: calc(2.4 * var(--contacts-type-unit));
+  }
+
+  .contacts-main .text-md {
+    font-size: calc(2.2 * var(--contacts-type-unit));
+  }
+
+  .contacts-main .contacts-requisites__summary {
+    font-size: calc(2.1 * var(--contacts-type-unit));
+  }
+
+  .contacts-main :is(.text-sm, .section-title),
+  .contacts-main ~ .footer .footer-side__text {
+    font-size: calc(2 * var(--contacts-type-unit));
+  }
+
+  .contacts-main :is(.button, .button-primary, .button-outline) {
+    font-size: min(1.6rem, calc(1.9 * var(--contacts-type-unit)));
+  }
+
+  .contacts-main .button-md,
+  .contacts-main ~ .footer .fileHolder {
+    font-size: calc(1.6 * var(--contacts-type-unit));
+  }
+
+  .contacts-main :is(.button-sm, .contacts-requisites__pdf span),
+  .contacts-main ~ .footer .form-box__label .i {
+    font-size: calc(1.4 * var(--contacts-type-unit));
+  }
+
+  .contacts-main ~ .footer :is(.form-box__checkbox span, .form-box__input input, .form-box__input textarea) {
+    font-size: calc(1.8 * var(--contacts-type-unit));
+  }
+
+  .contacts-main ~ .footer .footer__line_wrap {
+    font-size: calc(32 * var(--contacts-type-unit));
   }
 }
 
@@ -64,6 +124,36 @@ html:has(:focus-visible) {
   .contacts-main > .slider-about .custom-swiper-pagination {
     display: flex;
     bottom: var(--contacts-status-bottom-space);
+  }
+}
+
+@media (max-width: 421px) {
+  .contacts-main > .slider-about,
+  .contacts-main > .slider-about .swiper-wrapper {
+    height: auto;
+  }
+
+  .contacts-main > .slider-about .swiper-wrapper {
+    min-height: 90vh;
+  }
+
+  .contacts-main > .slider-about .slider-about-item__picture {
+    flex: 1;
+    height: auto;
+    min-height: 16rem;
+  }
+
+  .contacts-main > .slider-about .slider-about-item__picture img {
+    position: absolute;
+    inset: 0;
+  }
+
+  .contacts-main > .slider-about .custom-swiper-pagination {
+    display: flex;
+    justify-content: center;
+    inset-inline: 0;
+    bottom: 1.6rem;
+    transform: none;
   }
 }
 
