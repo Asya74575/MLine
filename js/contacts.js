@@ -165,7 +165,6 @@ function initVisitSwiper() {
   const slides = Array.from(wrapper.children);
   const slideGap = () => parseFloat(getComputedStyle(document.documentElement).fontSize) * 2;
   const phone = window.matchMedia('(max-width: 600px)');
-  const desktop = window.matchMedia('(width > 1024px)');
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const slidesPerView = () => phone.matches ? 1 : 3;
   const speed = () => motion.matches ? 0 : 800;
@@ -193,7 +192,7 @@ function initVisitSwiper() {
     swiper?.destroy();
     copies.forEach(slide => slide.remove());
     slides.forEach(slide => { slide.inert = false; });
-    const loop = desktop.matches && slides.length >= 3;
+    const loop = !phone.matches && slides.length >= 3;
     // Swiper нужен запас слайдов, чтобы прокрутить три видимых фото по кругу.
     copies = loop && slides.length === 3 ? slides.map(slide => {
       const copy = slide.cloneNode(true);
@@ -222,7 +221,7 @@ function initVisitSwiper() {
   }
 
   buildSwiper();
-  desktop.addEventListener('change', buildSwiper);
+  phone.addEventListener('change', buildSwiper);
   window.addEventListener('resize', () => {
     const gap = slideGap();
     const slides = slidesPerView();

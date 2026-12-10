@@ -55,18 +55,14 @@ html._dark-theme {
   min-width: 0;
 }
 
-@media (1024px < width < 1280px) {
-  html:not(._dark-theme) .contacts-visit__map {
+@media (width > 1024px) {
+  .contacts-visit__map {
+    /* Высоту ряда задаёт список с адресом и ориентирами. */
     height: auto;
   }
 }
 
 @media (min-width: 1280px) {
-  .contacts-visit__map {
-    /* Высоту ряда задаёт список с адресом и ориентирами. */
-    height: auto;
-  }
-
   .contacts-visit__map > .contacts-route:not(:fullscreen) .fly__still {
     object-fit: cover;
   }

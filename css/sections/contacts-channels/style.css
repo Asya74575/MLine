@@ -2,6 +2,7 @@
   --contacts-card-gap: 2rem;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
   gap: var(--contacts-card-gap);
   margin-bottom: var(--contacts-card-gap);
 }
@@ -15,8 +16,7 @@
   background-color: var(--bg-secondary);
 }
 
-.contacts-channels__list,
-.contacts-channels__hours {
+.contacts-channels__list {
   margin-top: 3.2rem;
 }
 
@@ -64,8 +64,7 @@
   white-space: nowrap;
 }
 
-.contacts-channels__description,
-.contacts-channels__note {
+.contacts-channels__description {
   color: var(--text-tertiary);
 }
 
@@ -76,8 +75,7 @@
   transition: transform 0.2s;
 }
 
-.contacts-channels__row:not([aria-disabled="true"]):is(:hover, :focus-visible) .contacts-channels__label,
-.contacts-channels__note a:not([aria-disabled="true"]):is(:hover, :focus-visible) {
+.contacts-channels__row:not([aria-disabled="true"]):is(:hover, :focus-visible) .contacts-channels__label {
   color: var(--contacts-accent-text);
 }
 
@@ -89,22 +87,20 @@
   pointer-events: none;
 }
 
-.contacts-channels__note {
-  margin-top: auto;
-  padding-top: 2.4rem;
-}
-
-.contacts-channels__note a {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  transition: color 0.2s;
+.contacts-channels__hours {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-block: 1.6rem;
+  text-align: center;
 }
 
 .contacts-channels__status {
   display: inline-flex;
   align-items: center;
   gap: 0.8rem;
-  align-self: flex-start;
   margin-top: 1.6rem;
   padding: 0.6rem 1.4rem;
   border-radius: 100px;
@@ -158,10 +154,21 @@
   }
 }
 
+@media (1024px < width <= 1220px) {
+  .contacts-channels__card {
+    min-height: 0;
+  }
+
+  .contacts-channels__list li:last-child .contacts-channels__row {
+    padding-bottom: 0;
+  }
+}
+
 @media (max-width: 600px) {
   .contacts-channels {
     --contacts-card-gap: 1.6rem;
     grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
   }
 
   .contacts-channels__card {
@@ -169,8 +176,7 @@
     padding: 1.6rem;
   }
 
-  .contacts-channels__list,
-  .contacts-channels__hours {
+  .contacts-channels__list {
     margin-top: 1.6rem;
   }
 }
@@ -185,8 +191,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .contacts-channels__label,
-  .contacts-channels__arrow,
-  .contacts-channels__note a {
+  .contacts-channels__arrow {
     transition: none;
   }
 

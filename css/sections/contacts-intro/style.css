@@ -6,7 +6,7 @@
   --contacts-hero-bg: #000;
   position: relative;
   isolation: isolate;
-  padding: 16rem 0 9.6rem;
+  padding: 16rem 0 var(--contacts-hero-bottom-space);
   background-color: var(--contacts-hero-bg);
   color: var(--text-white);
 }
